@@ -79,6 +79,25 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(38px,7vw,60px);lin
 .result .big{font-family:var(--display);font-weight:800;font-size:44px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
 .result .small{color:var(--muted);font-size:14px;margin-top:6px}
 
+.trip{margin-top:16px}
+.trip-grid{display:grid;gap:12px;grid-template-columns:1fr;margin:14px 0 12px}
+@media(min-width:520px){.trip-grid{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.trip-grid{grid-template-columns:1.2fr 1.2fr .8fr .6fr}}
+.tf label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.tf input{width:100%;border:1px solid var(--line);background:var(--screen);border-radius:9px;padding:10px 12px;font-size:17px;font-weight:600}
+.chips button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0;font-size:14px}
+.own{max-width:260px;margin-top:10px}
+.chip-label{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.go{background:var(--accent);color:#14110a;border:0;border-radius:9px;padding:11px 24px;font-weight:700;cursor:pointer;margin-top:6px}
+.go:disabled{opacity:.6;cursor:wait}
+#trip-out{margin-top:16px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0 0}
+.facts dt{font-size:13px;color:var(--muted)}
+.facts dd{margin:0;font-family:var(--display);font-weight:700;font-size:26px}
+.note{color:var(--muted);font-size:14px;margin:10px 0 0}
+.note.warn{color:var(--accent)}
+.trip .share{margin-top:12px}
 footer{margin-top:28px;color:var(--muted);font-size:13px;display:grid;gap:4px}
 footer a{color:inherit}
 #status{color:var(--accent);font-size:14px;margin-bottom:12px}
@@ -181,6 +200,38 @@ footer a{color:inherit}
     </section>
   </div>
 
+  <section class="card trip" aria-labelledby="trip-h">
+    <h2 id="trip-h">Trip cost planner</h2>
+    <p class="hint">Enter two places to get the driving distance and what the fuel will cost at today's prices.</p>
+    <div class="trip-grid">
+      <div class="tf"><label for="from">From</label><input id="from" type="text" list="towns" placeholder="e.g. Chinhoyi" autocomplete="off"></div>
+      <div class="tf"><label for="to">To</label><input id="to" type="text" list="towns" placeholder="e.g. Victoria Falls" autocomplete="off"></div>
+      <div class="tf"><label for="engine">Engine size (litres)</label><input id="engine" type="number" min="0.6" max="8" step="0.1" value="2.0" inputmode="decimal" placeholder="e.g. 1.3"></div>
+      <div class="tf"><label for="people">People sharing</label><input id="people" type="number" min="1" step="1" value="1" inputmode="numeric"></div>
+    </div>
+    <datalist id="towns">
+      <option value="Harare"><option value="Bulawayo"><option value="Chitungwiza"><option value="Mutare"><option value="Gweru"><option value="Kwekwe"><option value="Kadoma"><option value="Masvingo"><option value="Chinhoyi"><option value="Norton"><option value="Marondera"><option value="Zvishavane"><option value="Bindura"><option value="Beitbridge"><option value="Victoria Falls"><option value="Hwange"><option value="Kariba"><option value="Rusape"><option value="Chegutu"><option value="Karoi"><option value="Chipinge"><option value="Gokwe"><option value="Plumtree"><option value="Lupane">
+    </datalist>
+    <div class="ctl">
+      <div class="seg" data-key="tfuel" role="group" aria-label="Fuel for the trip">
+        <button type="button" data-v="petrol" aria-pressed="true">Petrol</button>
+        <button type="button" data-v="diesel" aria-pressed="false">Diesel</button>
+      </div>
+      <div class="seg" data-key="leg" role="group" aria-label="Trip type">
+        <button type="button" data-v="one" aria-pressed="true">One way</button>
+        <button type="button" data-v="return" aria-pressed="false">Return</button>
+      </div>
+    </div>
+    <div class="chip-label">Common engine sizes (tap to fill in)</div>
+    <div class="chips" id="presets"></div>
+    <button type="button" class="linkbtn" id="own-toggle">Know your fuel use? Enter it for a more accurate cost</button>
+    <div class="tf own" id="own-wrap" hidden><label for="cons">Fuel use (L per 100 km)</label><input id="cons" type="number" min="1" step="0.1" placeholder="e.g. 8.2" inputmode="decimal"></div>
+    <div class="chip-label">Popular routes</div>
+    <div class="chips" id="routes"></div>
+    <button type="button" class="go" id="trip-go">Calculate trip</button>
+    <div id="trip-out" aria-live="polite"></div>
+  </section>
+
   <footer>
     <span>Prices are taken from <a href="https://www.zera.co.zw/" rel="noopener">ZERA</a> and refreshed automatically. Always confirm at the pump.</span>
     <span>&copy; 2026 Naboth Sithole - Zimbabwe Tech Projects</span>
@@ -191,7 +242,7 @@ footer a{color:inherit}
 <script>
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const state = { mode:'litres', fuel:'petrol', cur:'usd', show:'both' };
+const state = { mode:'litres', fuel:'petrol', cur:'usd', show:'both', tfuel:'petrol', leg:'one' };
 const NAMES = { petrol:'Petrol', diesel:'Diesel' };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let fuel = null, hist = [], chart = null;
@@ -359,6 +410,163 @@ $('whatsapp-btn').addEventListener('click', () => {
   const text = `🇿🇼 Zimbabwe energy prices, ZERA, ${fmtDate(utc(isoOf(fuel.last_updated)))}\n\n⛽ Petrol${blend}: $${fuel.petrol.usd} (ZiG ${fuel.petrol.zig})\n⛽ Diesel (D50): $${fuel.diesel.usd} (ZiG ${fuel.diesel.zig})${extra}\n\nFuel prices are per litre. Latest prices and a fill-up calculator:\n${location.href}`;
   window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
 });
+
+/* Trip planner: place lookup (Open-Meteo), road distance (OSRM), straight-line estimate as fallback */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const geoCache = {};
+let lastTrip = null;
+// Rough, typical petrol fuel use in mixed driving, by engine size (litres). Diesel is assumed ~15% lower.
+const ENGINES = [[1.0,5.5],[1.3,6.5],[1.5,7],[1.8,8],[2.0,9],[2.5,10],[3.0,12]];
+const DIESEL_FACTOR = 0.85;
+const ROUTES = [['Harare','Bulawayo'],['Harare','Chinhoyi'],['Harare','Mutare'],['Harare','Victoria Falls'],['Bulawayo','Victoria Falls']];
+
+async function geocode(q){
+  const key = q.trim().toLowerCase();
+  if (geoCache[key]) return geoCache[key];
+  const base = 'https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name=' + encodeURIComponent(q.trim());
+  let reached = false;
+  for (const url of [base + '&countryCode=ZW', base]){   // Zimbabwe first, then anywhere
+    let r;
+    try { r = await fetch(url); } catch (e) { continue; }
+    if (!r.ok) continue;
+    reached = true;
+    const j = await r.json();
+    if (j.results && j.results.length){
+      const p = j.results[0];
+      return geoCache[key] = { lat:p.latitude, lon:p.longitude, name:[p.name, p.admin1, p.country].filter(Boolean).join(', ') };
+    }
+  }
+  if (!reached) throw new Error('geocoding unreachable');
+  return null;
+}
+
+async function drive(a, b){
+  try {
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false`);
+    if (r.ok){
+      const j = await r.json();
+      if (j.code === 'Ok' && j.routes && j.routes[0]) return { km:j.routes[0].distance / 1000, mins:j.routes[0].duration / 60, exact:true };
+    }
+  } catch (e) {}
+  const rad = x => x * Math.PI / 180, dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+  const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon/2)**2;
+  return { km:2 * 6371 * Math.asin(Math.sqrt(h)) * 1.25, mins:null, exact:false };   // straight line x 1.25
+}
+
+async function planTrip(){
+  const out = $('trip-out'), f = $('from').value.trim(), t = $('to').value.trim();
+  if (!f || !t){ out.innerHTML = '<p class="note">Enter both a starting point and a destination.</p>'; return; }
+  const btn = $('trip-go'); btn.disabled = true;
+  out.innerHTML = '<p class="note">Finding the route...</p>';
+  try {
+    const [a, b] = await Promise.all([geocode(f), geocode(t)]);
+    if (!a || !b){
+      out.innerHTML = `<p class="note">Could not find "${esc(!a ? f : t)}". Try the town name, for example Masvingo.</p>`;
+      lastTrip = null; return;
+    }
+    lastTrip = { a, b, d: await drive(a, b) };
+    renderTrip(); saveTrip();
+  } catch (e) {
+    console.error(e);
+    out.innerHTML = '<p class="note">Could not reach the location service. Check your connection and try again.</p>';
+    lastTrip = null;
+  } finally { btn.disabled = false; }
+}
+
+/* Fuel use: the person's own figure if given, otherwise estimated from engine size */
+function engineEstimate(cc){
+  if (!(cc > 0)) return 0;
+  const t = ENGINES, last = t.length - 1;
+  let base;
+  if (cc <= t[0][0]) base = t[0][1];
+  else if (cc >= t[last][0]){
+    const [x1, y1] = t[last - 1], [x2, y2] = t[last];
+    base = y2 + (cc - x2) * (y2 - y1) / (x2 - x1);   // continue the trend for big engines
+  } else {
+    for (let i = 1; i <= last; i++){
+      if (cc <= t[i][0]){ const [x1, y1] = t[i - 1], [x2, y2] = t[i]; base = y1 + (cc - x1) * (y2 - y1) / (x2 - x1); break; }
+    }
+  }
+  return +(base * (state.tfuel === 'diesel' ? DIESEL_FACTOR : 1)).toFixed(1);
+}
+function fuelUse(){
+  const own = parseFloat($('cons').value), engine = parseFloat($('engine').value);
+  if (!$('own-wrap').hidden && own > 0) return { v: own, own: true, engine };
+  return { v: engineEstimate(engine), own: false, engine };
+}
+function tripNumbers(){
+  const { d } = lastTrip, fu = fuelUse(), cons = fu.v, people = Math.max(1, parseInt($('people').value) || 1);
+  const legs = state.leg === 'return' ? 2 : 1, km = d.km * legs, litres = km * cons / 100, p = fuel[state.tfuel];
+  return { cons, own: fu.own, engine: fu.engine, people, legs, km, litres, costU: litres * +p.usd, costZ: litres * +p.zig };
+}
+
+function renderTrip(){
+  if (!lastTrip || !fuel) return;
+  const { a, b, d } = lastTrip, n = tripNumbers();
+  if (!(n.cons > 0)){ $('trip-out').innerHTML = '<p class="note">Enter your engine size, for example 1.3, to see the fuel cost.</p>'; return; }
+  let time = '';
+  if (d.mins){ const m = Math.round(d.mins * n.legs); time = `${Math.floor(m / 60)} h ${m % 60} min`; }
+  $('trip-out').innerHTML = `<div class="result"><div class="big">${usd(n.costU)}</div>
+    <div class="small">${zig(n.costZ)} for ${n.litres.toFixed(1)} litres of ${state.tfuel}${n.legs === 2 ? ' (return trip)' : ''}</div>
+    <dl class="facts">
+      <div><dt>Distance</dt><dd>${Math.round(n.km)} km</dd></div>
+      <div><dt>Fuel needed</dt><dd>${n.litres.toFixed(1)} L</dd></div>
+      <div><dt>Fuel use assumed</dt><dd>${n.cons} L/100 km</dd></div>
+      ${time ? `<div><dt>Driving time</dt><dd>${time}</dd></div>` : ''}
+      ${n.people > 1 ? `<div><dt>Per person (${n.people})</dt><dd>${usd(n.costU / n.people)}</dd></div>` : ''}
+    </dl></div>
+    <p class="note">${esc(a.name)} to ${esc(b.name)}. Based on ${n.cons} L per 100 km ${n.own ? '(your figure)' : `(a rough estimate for a ${n.engine} L engine)`} at today's ZERA price. Real use varies with load, speed and road conditions.${n.own ? '' : ' For a more accurate cost, enter your own fuel use below the engine sizes.'}</p>
+    ${d.exact ? '' : '<p class="note warn">This is an estimate from the straight-line distance, because the routing service could not be reached. The real road distance may differ.</p>'}
+    <button type="button" class="share" id="trip-share">Share this trip on WhatsApp</button>`;
+}
+
+function saveTrip(){
+  try { localStorage.setItem('zfp-trip', JSON.stringify({ engine:$('engine').value, own:!$('own-wrap').hidden, cons:$('cons').value, from:$('from').value, to:$('to').value })); } catch (e) {}
+}
+function restoreTrip(){
+  try {
+    const s = JSON.parse(localStorage.getItem('zfp-trip') || 'null');
+    if (!s) return;
+    if (s.engine) $('engine').value = s.engine;
+    if (s.own && s.cons){ $('own-wrap').hidden = false; $('cons').value = s.cons; $('own-toggle').textContent = 'Use engine size instead'; }
+    markEngine();
+    if (s.from) $('from').value = s.from;
+    if (s.to) $('to').value = s.to;
+  } catch (e) {}
+}
+
+$('presets').innerHTML = ENGINES.map(([cc]) => `<button type="button" data-cc="${cc}" aria-pressed="false">${cc.toFixed(1)} L</button>`).join('');
+$('routes').innerHTML = ROUTES.map(([f, t]) => `<button type="button" data-f="${f}" data-t="${t}">${f} to ${t}</button>`).join('');
+function markEngine(){
+  const v = parseFloat($('engine').value);
+  document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.cc === v)));
+}
+$('presets').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('engine').value = (+b.dataset.cc).toFixed(1);
+  markEngine(); renderTrip(); saveTrip();
+});
+$('own-toggle').addEventListener('click', () => {
+  const w = $('own-wrap'); w.hidden = !w.hidden;
+  if (w.hidden) $('cons').value = '';
+  $('own-toggle').textContent = w.hidden ? 'Know your fuel use? Enter it for a more accurate cost' : 'Use engine size instead';
+  renderTrip(); saveTrip();
+});
+$('routes').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('from').value = b.dataset.f; $('to').value = b.dataset.t; planTrip();
+});
+$('trip-go').addEventListener('click', planTrip);
+['from','to'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') planTrip(); }));
+['engine','cons','people'].forEach(id => $(id).addEventListener('input', () => { markEngine(); renderTrip(); saveTrip(); }));
+document.querySelectorAll('.trip .seg').forEach(seg => seg.addEventListener('click', () => renderTrip()));
+$('trip-out').addEventListener('click', e => {
+  if (!e.target.closest('#trip-share') || !lastTrip) return;
+  const { a, b } = lastTrip, n = tripNumbers();
+  const text = `🚗 Trip: ${a.name} to ${b.name}${n.legs === 2 ? ' and back' : ''}\n${Math.round(n.km)} km, about ${n.litres.toFixed(1)} L of ${state.tfuel}\nFuel cost: ${usd(n.costU)} (${zig(n.costZ)})\n\nWorked out with today's ZERA prices:\n${location.href}`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+});
+restoreTrip();
 
 async function init(){
   try {
