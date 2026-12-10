@@ -6,6 +6,10 @@
 <title>Zimbabwe Fuel Pulse | Official ZERA fuel prices</title>
 <meta name="description" content="Current ZERA petrol and diesel prices in Zimbabwe, a fill-up calculator and the price history.">
 <meta name="theme-color" content="#0f1113">
+<script>(function(){var t=null;try{t=localStorage.getItem('zfp-theme')}catch(e){}
+if(t!=='light')t='dark';
+document.documentElement.dataset.theme=t;
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='light'?'#f4f5f7':'#0f1113';})();</script>
 <link rel="canonical" href="https://nabothsithole.github.io/zim-fuel-web/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -29,10 +33,21 @@
   color-scheme:dark;
   --bg:#0f1113; --card:#171a1d; --screen:#0b0c0e; --line:#2a2f34;
   --ink:#eceff1; --muted:#8d979e; --accent:#ffb81f;
-  --c-petrol:#ffb81f; --c-diesel:#d5dce0; --focus:#ffb81f;
+  --c-petrol:#ffb81f; --c-diesel:#d5dce0; --focus:#ffb81f; --on-accent:#14110a;
   --display:'Barlow Condensed','Arial Narrow',Impact,sans-serif;
   --body:'Barlow','Segoe UI',Tahoma,Verdana,sans-serif;
 }
+/* Light theme */
+:root[data-theme="light"]{color-scheme:light;--bg:#f4f5f7;--card:#ffffff;--screen:#eef0f3;--line:#d9dde3;
+  --ink:#14181c;--muted:#566069;--accent:#a86a00;--c-petrol:#d48a00;--c-diesel:#5a6772;--focus:#a86a00;--on-accent:#ffffff}
+[data-theme="light"] #card-lpg{--fuel:#0f9488}
+[data-theme="light"] #card-elec{--fuel:#3b5fd6}
+[data-theme="light"] .chip.up{color:#c2410c}
+[data-theme="light"] .chip.down{color:#15803d}
+[data-theme="light"] .digits{text-shadow:none}
+[data-theme="light"] .logo{box-shadow:none}
+.themebtn{padding:9px 11px;line-height:0}
+.share.themebtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
 .wrap{max-width:1600px;margin:0 auto;padding:32px clamp(16px,3vw,40px) 48px}
@@ -117,7 +132,7 @@ h1 .hl{color:var(--accent)}
 
 .tabs{display:flex;width:100%;margin-bottom:14px}
 .tabs button{flex:1;padding:9px 12px;font-size:15px}
-.tabs button[aria-pressed="true"]{background:var(--accent);color:#14110a}
+.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .panel[hidden]{display:none}
 .two{display:grid;gap:12px;grid-template-columns:1fr}
 @media(min-width:520px){.two{grid-template-columns:1fr 1fr}}
@@ -131,7 +146,7 @@ h1 .hl{color:var(--accent)}
 .tf input{width:100%;border:1px solid var(--line);background:var(--screen);border-radius:9px;padding:9px 12px;font-size:17px;font-weight:600}
 .linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0;font-size:14px}
 .own{margin-top:8px}
-.go{background:var(--accent);color:#14110a;border:0;border-radius:9px;padding:11px 24px;font-weight:700;cursor:pointer;width:100%}
+.go{background:var(--accent);color:var(--on-accent);border:0;border-radius:9px;padding:11px 24px;font-weight:700;cursor:pointer;width:100%}
 .go:disabled{opacity:.6;cursor:wait}
 #trip-out{margin-top:12px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:12px 0 0}
@@ -190,7 +205,9 @@ footer a{color:inherit}
       </div>
     </div>
     <div class="hactions">
+    <span class="pill" id="visits" hidden></span>
     <span class="pill" id="insight" hidden><i></i><span id="insight-text"></span></span>
+    <button class="share themebtn" id="theme-btn" type="button" aria-label="Switch theme"></button>
     <button class="share" id="whatsapp-btn" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
       Share on WhatsApp
@@ -328,7 +345,6 @@ footer a{color:inherit}
   <footer>
     <span>Prices are taken from <a href="https://www.zera.co.zw/" rel="noopener">ZERA</a> and refreshed automatically. Always confirm at the pump.</span>
     <span>&copy; 2026 Naboth Sithole - Zimbabwe Tech Projects</span>
-    <span id="visits" hidden></span>
   </footer>
 </div>
 
@@ -481,7 +497,7 @@ function drawChart(){
             .map(l => ({ ...l, fillStyle: l.strokeStyle, lineWidth: 0 }))
         } },
         tooltip: {
-          backgroundColor: '#0b0c0e', borderColor: '#2a2f34', borderWidth: 1, titleColor: '#ffb81f', bodyColor: '#eceff1', padding: 12, cornerRadius: 8,
+          backgroundColor: css('--screen'), borderColor: css('--line'), borderWidth: 1, titleColor: css('--accent'), bodyColor: css('--ink'), padding: 12, cornerRadius: 8,
           titleFont: { family: 'Barlow, sans-serif', weight: '600', size: 13 }, bodyFont: { family: 'Barlow, sans-serif', size: 14 },
           callbacks: {
             title: items => fmtDate(new Date(items[0].parsed.x)),
@@ -728,6 +744,24 @@ $('trip-out').addEventListener('click', e => {
   window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
 });
 restoreTrip();
+
+/* Theme toggle: sun in dark mode (click for light), moon in light mode (click for dark) */
+const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const themeBtn = $('theme-btn'), root = document.documentElement;
+function syncTheme(){
+  const light = root.dataset.theme === 'light';
+  themeBtn.innerHTML = light ? MOON : SUN;
+  themeBtn.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+  themeBtn.title = light ? 'Switch to dark theme' : 'Switch to light theme';
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = light ? '#f4f5f7' : '#0f1113';
+}
+syncTheme();
+themeBtn.addEventListener('click', () => {
+  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+  try { localStorage.setItem('zfp-theme', root.dataset.theme); } catch (e) {}
+  syncTheme(); drawChart();
+});
 
 async function init(){
   try {
