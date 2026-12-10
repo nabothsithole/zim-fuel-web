@@ -20,6 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Zimbabwe Fuel Pulse: official ZERA fuel prices">
 <meta name="twitter:card" content="summary_large_image">
+<script data-goatcounter="https://nabothsithole.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
@@ -304,11 +305,22 @@ footer a{color:inherit}
   <footer>
     <span>Prices are taken from <a href="https://www.zera.co.zw/" rel="noopener">ZERA</a> and refreshed automatically. Always confirm at the pump.</span>
     <span>&copy; 2026 Naboth Sithole - Zimbabwe Tech Projects</span>
+    <span id="visits" hidden></span>
   </footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
+/* Visit counting: GoatCounter (free, no cookies). The tracking tag is in the page head.
+   GC_CODE is used for the optional footer total only. */
+const GC_CODE = 'nabothsithole';
+if (GC_CODE){
+  /* Optional footer total. Needs "Allow adding visitor counts on your website" turned on in GoatCounter settings. */
+  fetch(`https://${GC_CODE}.goatcounter.com/counter/TOTAL.json`).then(r => r.ok ? r.json() : null).then(j => {
+    if (j && j.count){ const v = document.getElementById('visits'); v.textContent = j.count + ' visits'; v.hidden = false; }
+  }).catch(() => {});
+}
+const track = name => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path:name, title:name, event:true }); } catch (e) {} };
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const state = { mode:'litres', fuel:'petrol', cur:'usd', show:'both', tfuel:'petrol', leg:'one', tab:'calc' };
@@ -491,6 +503,7 @@ $('amount').addEventListener('input', calculate);
 
 $('whatsapp-btn').addEventListener('click', () => {
   if (!fuel) return;
+  track('share-prices-whatsapp');
   const blend = fuel.petrol.blend ? ` (${fuel.petrol.blend})` : '';
   const extra = (fuel.lpg ? `\n🔥 LPG: $${fuel.lpg.usd} per kg (ZiG ${fuel.lpg.zig})` : '')
     + (fuel.electricity ? `\n⚡ Electricity, first ${fuel.electricity.units || 50} units: $${fuel.electricity.usd} (ZiG ${fuel.electricity.zig})` : '');
@@ -553,6 +566,7 @@ async function drive(a, b){
 async function planTrip(){
   const out = $('trip-out'), f = $('from').value.trim(), t = $('to').value.trim();
   if (!f || !t){ out.innerHTML = '<p class="note">Enter both a starting point and a destination.</p>'; return; }
+  track('trip-calculated');
   const btn = $('trip-go'); btn.disabled = true;
   out.innerHTML = '<p class="note">Finding the route...</p>';
   const kn = knownRoute(f, t);
@@ -664,6 +678,7 @@ $('trip-go').addEventListener('click', planTrip);
 document.querySelectorAll('#panel-trip .seg').forEach(seg => seg.addEventListener('click', () => renderTrip()));
 $('trip-out').addEventListener('click', e => {
   if (!e.target.closest('#trip-share') || !lastTrip) return;
+  track('share-trip-whatsapp');
   const { a, b } = lastTrip, n = tripNumbers();
   const text = `🚗 Trip: ${a.name} to ${b.name}${n.legs === 2 ? ' and back' : ''}\n${Math.round(n.km)} km, about ${n.litres.toFixed(1)} L of ${state.tfuel}\nFuel cost: ${usd(n.costU)} (${zig(n.costZ)})\n\nWorked out with today's ZERA prices:\n${location.href}`;
   window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
