@@ -1,325 +1,381 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zimbabwe Fuel Price Tracker (ZERA)</title>
-    <style>
-        :root {
-            --primary: #2c3e50;
-            --secondary: #27ae60;
-            --accent: #e74c3c;
-            --bg: #f4f7f6;
-            --white: #ffffff;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zimbabwe Fuel Pulse | Official ZERA fuel prices</title>
+<meta name="description" content="Current ZERA petrol and diesel prices in Zimbabwe, a fill-up calculator and the price history.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f1113; --card:#171a1d; --screen:#0b0c0e; --line:#2a2f34;
+  --ink:#eceff1; --muted:#8d979e; --accent:#ffb81f;
+  --c-petrol:#ffb81f; --c-diesel:#d5dce0; --focus:#ffb81f;
+  --display:'Barlow Condensed','Arial Narrow',Impact,sans-serif;
+  --body:'Barlow','Segoe UI',Tahoma,Verdana,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+.wrap{max-width:1440px;margin:0 auto;padding:40px clamp(16px,3vw,48px) 64px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg);
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(38px,7vw,60px);line-height:.95;margin:0}
+.sub{margin:8px 0 0;color:var(--muted)}
+.share{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-weight:600;cursor:pointer}
+.share:hover{border-color:var(--muted)}
+.share svg{width:18px;height:18px;fill:currentColor}
 
-        .dashboard {
-            width: 100%;
-            max-width: 500px;
-            background: var(--white);
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            padding: 30px;
-            text-align: center;
-        }
+.pumps{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:640px){.pumps{grid-template-columns:1fr 1fr}}
+@media(min-width:1100px){.pumps{grid-template-columns:repeat(4,1fr)}}
+.pump[hidden]{display:none}
+.pump{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.pump.petrol{--fuel:var(--c-petrol)} .pump.diesel,.pump.other{--fuel:var(--c-diesel)}
+.pump-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.pump-name{font-weight:600;font-size:19px}
+.tag{border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600}
+.screen{background:var(--screen);border-radius:8px;padding:12px 16px 12px}
+.digits{font-family:var(--display);font-weight:800;color:var(--fuel);font-size:clamp(68px,15vw,96px);line-height:1;
+  font-variant-numeric:tabular-nums;text-shadow:0 0 22px color-mix(in srgb,var(--fuel) 28%,transparent)}
+.digits .cur{font-size:.45em;vertical-align:.7em;margin-right:4px;opacity:.8}
+.unit{font-size:13px;color:var(--muted);margin-top:2px}
+.zig{font-family:var(--display);font-weight:700;font-size:28px;color:var(--ink);margin-top:6px;font-variant-numeric:tabular-nums}
+.delta{margin-top:12px;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{border-radius:999px;padding:2px 10px;font-weight:600;font-size:13px;background:var(--screen);color:var(--ink)}
 
-        .header {
-            margin-bottom: 30px;
-        }
+.grid{display:grid;gap:16px;margin-top:16px;grid-template-columns:1fr}
+@media(min-width:900px){.grid{grid-template-columns:1.55fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h2{font-family:var(--display);font-weight:700;font-size:26px;margin:0 0 4px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+.row-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 
-        .header h1 {
-            color: var(--primary);
-            margin: 0;
-            font-size: 24px;
-        }
+.seg{display:inline-flex;background:var(--screen);border-radius:9px;padding:3px;gap:2px}
+.seg[hidden]{display:none}
+.seg button{border:0;background:transparent;border-radius:7px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--line);color:var(--ink)}
 
-        .header p {
-            color: #7f8c8d;
-            font-size: 14px;
-            margin-top: 5px;
-        }
+.chart-box{position:relative;height:clamp(300px,28vw,400px)}
+.stats{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.srow,.stats-head{display:grid;grid-template-columns:12px 80px 1fr 1fr;gap:10px;align-items:center;font-size:14px}
+.stats-head{font-size:12px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%}
+.srow b{font-weight:600}
+.cell{color:var(--muted);line-height:1.2}
+.cell strong{display:block;color:var(--ink);font-family:var(--display);font-size:20px;font-weight:700}
 
-        .price-card {
-            background: #fdfdfd;
-            border: 1px solid #eee;
-            border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            transition: transform 0.3s ease;
-        }
+.field{display:flex;gap:8px;margin:14px 0 10px}
+.field input{flex:1;min-width:0;border:1px solid var(--line);background:var(--screen);border-radius:9px;padding:10px 12px;font-size:20px;font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chips button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 12px;font-size:14px;cursor:pointer}
+.chips button:hover{border-color:var(--muted)}
+.result{background:var(--screen);border-radius:10px;padding:14px 16px}
+.result .big{font-family:var(--display);font-weight:800;font-size:44px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.result .small{color:var(--muted);font-size:14px;margin-top:6px}
 
-        .price-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
-        }
-
-        .fuel-info {
-            text-align: left;
-        }
-
-        .fuel-name {
-            font-weight: bold;
-            color: var(--primary);
-            font-size: 18px;
-        }
-
-        .fuel-zig {
-            color: #7f8c8d;
-            font-size: 14px;
-        }
-
-        .price-tag {
-            text-align: right;
-        }
-
-        .usd-price {
-            font-size: 24px;
-            font-weight: 800;
-            color: var(--secondary);
-        }
-
-        .zig-price {
-            font-size: 14px;
-            color: var(--accent);
-            font-weight: bold;
-        }
-
-        .calculator {
-            margin-top: 30px;
-            padding: 20px;
-            background: #f9f9f9;
-            border-radius: 15px;
-            text-align: left;
-        }
-
-        .calculator h3 {
-            margin-top: 0;
-            font-size: 16px;
-            color: var(--primary);
-        }
-
-        .calc-group {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        input, select {
-            padding: 8px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            flex-grow: 1;
-        }
-
-        .calc-result {
-            font-weight: bold;
-            color: var(--secondary);
-            font-size: 18px;
-        }
-
-        .history-section {
-            margin-top: 30px;
-            padding: 20px;
-            background: #fff;
-            border-radius: 15px;
-            border: 1px solid #eee;
-        }
-
-        .history-section h3 {
-            margin-top: 0;
-            margin-bottom: 20px;
-            font-size: 16px;
-            color: var(--primary);
-        }
-
-        .footer {
-            margin-top: 30px;
-            font-size: 12px;
-            color: #bdc3c7;
-        }
-
-        .badge {
-            background: #e8f5e9;
-            color: #2e7d32;
-            padding: 4px 12px;
-            border-radius: 50px;
-            font-size: 12px;
-            font-weight: bold;
-            display: inline-block;
-            margin-bottom: 10px;
-        }
-    </style>
+footer{margin-top:28px;color:var(--muted);font-size:13px;display:grid;gap:4px}
+footer a{color:inherit}
+#status{color:var(--accent);font-size:14px;margin-bottom:12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-    <div class="dashboard">
-        <div class="header">
-            <div class="badge">OFFICIAL DATA (ZERA)</div>
-            <h1>Zimbabwe Fuel Pulse</h1>
-            <p id="update-date">Loading data...</p>
-        </div>
-
-        <!-- Petrol Card -->
-        <div class="price-card">
-            <div class="fuel-info">
-                <div class="fuel-name" id="petrol-name">Petrol</div>
-                <div class="fuel-zig">ZERA Regulated</div>
-            </div>
-            <div class="price-tag">
-                <div class="usd-price" id="petrol-usd">--</div>
-                <div class="zig-price" id="petrol-zig">--</div>
-            </div>
-        </div>
-
-        <!-- Diesel Card -->
-        <div class="price-card">
-            <div class="fuel-info">
-                <div class="fuel-name">Diesel (D50)</div>
-                <div class="fuel-zig">ZERA Regulated</div>
-            </div>
-            <div class="price-tag">
-                <div class="usd-price" id="diesel-usd">--</div>
-                <div class="zig-price" id="diesel-zig">--</div>
-            </div>
-        </div>
-
-        <div class="calculator">
-            <h3>Tank Cost Calculator</h3>
-            <div class="calc-group">
-                <input type="number" id="liters" value="60" placeholder="Liters" min="0">
-                <select id="fuel-type">
-                    <option value="petrol">Petrol</option>
-                    <option value="diesel">Diesel</option>
-                </select>
-            </div>
-            <div class="calc-result" id="total-cost">Total: $0.00</div>
-        </div>
-
-        <div class="history-section">
-            <h3>Price Trends (USD)</h3>
-            <canvas id="priceChart"></canvas>
-        </div>
-
-        <div class="footer">
-            <button id="whatsapp-btn" style="background: #25D366; color: white; border: none; padding: 10px 20px; border-radius: 50px; font-weight: bold; cursor: pointer; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-                Share Prices on WhatsApp
-            </button>
-            <p>Data automatically synced with www.zera.co.zw</p>
-            <p>© 2026 Naboth Sithole - Zimbabwe Tech Projects</p>
-        </div>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Zimbabwe Fuel Pulse</h1>
+      <p class="sub" id="update-date">Loading the latest ZERA prices...</p>
     </div>
+    <button class="share" id="whatsapp-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Share on WhatsApp
+    </button>
+  </header>
+  <div id="status" role="alert"></div>
 
-    <!-- Chart.js pinned to an exact version so the page does not change unexpectedly -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-    <script>
-        let fuelData = null;
-        let historyData = null;
+  <section class="pumps" aria-label="Current ZERA energy prices">
+    <article class="pump petrol">
+      <div class="pump-top"><span class="pump-name">Petrol</span><span class="tag" id="petrol-tag">E20</span></div>
+      <div class="screen">
+        <div class="digits"><span class="cur">$</span><span id="petrol-usd">0.00</span></div>
+        <div class="unit">US dollars per litre</div>
+        <div class="zig" id="petrol-zig">ZiG --</div>
+      </div>
+      <div class="delta" id="petrol-delta"></div>
+    </article>
+    <article class="pump diesel">
+      <div class="pump-top"><span class="pump-name">Diesel</span><span class="tag">D50</span></div>
+      <div class="screen">
+        <div class="digits"><span class="cur">$</span><span id="diesel-usd">0.00</span></div>
+        <div class="unit">US dollars per litre</div>
+        <div class="zig" id="diesel-zig">ZiG --</div>
+      </div>
+      <div class="delta" id="diesel-delta"></div>
+    </article>
+    <article class="pump other" id="card-lpg" hidden>
+      <div class="pump-top"><span class="pump-name">LPG</span><span class="tag">per kg</span></div>
+      <div class="screen">
+        <div class="digits"><span class="cur">$</span><span id="lpg-usd">0.00</span></div>
+        <div class="unit">US dollars per kg</div>
+        <div class="zig" id="lpg-zig">ZiG --</div>
+      </div>
+    </article>
+    <article class="pump other" id="card-elec" hidden>
+      <div class="pump-top"><span class="pump-name">Electricity</span></div>
+      <div class="screen">
+        <div class="digits"><span class="cur">$</span><span id="elec-usd">0.00</span></div>
+        <div class="unit" id="elec-unit">US dollars per first 50 units</div>
+        <div class="zig" id="elec-zig">ZiG --</div>
+      </div>
+    </article>
+  </section>
 
-        // Petrol blend label, for example "Petrol (E20)". Falls back to plain "Petrol"
-        // if the data file has no blend value.
-        function petrolLabel() {
-            const blend = fuelData && fuelData.petrol && fuelData.petrol.blend;
-            return blend ? `Petrol (${blend})` : 'Petrol';
+  <div class="grid">
+    <section class="card" aria-labelledby="trend-h">
+      <div class="row-head">
+        <div>
+          <h2 id="trend-h">Price history</h2>
+          <p class="hint">Regulated prices hold until ZERA changes them, so the lines step.</p>
+        </div>
+        <div class="seg" data-key="show" role="group" aria-label="Fuel shown on chart">
+          <button type="button" data-v="both" aria-pressed="true">Both</button>
+          <button type="button" data-v="petrol" aria-pressed="false">Petrol</button>
+          <button type="button" data-v="diesel" aria-pressed="false">Diesel</button>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="priceChart" role="img" aria-label="Line chart of petrol and diesel prices in US dollars over time"></canvas></div>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section class="card" aria-labelledby="calc-h">
+      <h2 id="calc-h">Fill-up calculator</h2>
+      <p class="hint">Work out a cost, or see how much fuel your money buys.</p>
+      <div class="ctl">
+        <div class="seg" data-key="mode" role="group" aria-label="Calculator mode">
+          <button type="button" data-v="litres" aria-pressed="true">I know the litres</button>
+          <button type="button" data-v="budget" aria-pressed="false">I know my budget</button>
+        </div>
+        <div class="seg" data-key="fuel" role="group" aria-label="Fuel type">
+          <button type="button" data-v="petrol" aria-pressed="true">Petrol</button>
+          <button type="button" data-v="diesel" aria-pressed="false">Diesel</button>
+        </div>
+        <div class="seg" data-key="cur" id="cur-seg" role="group" aria-label="Currency of your budget" hidden>
+          <button type="button" data-v="usd" aria-pressed="true">USD</button>
+          <button type="button" data-v="zig" aria-pressed="false">ZiG</button>
+        </div>
+      </div>
+      <div class="field">
+        <input type="number" id="amount" min="0" step="any" value="60" inputmode="decimal" aria-label="Amount">
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="result" aria-live="polite">
+        <div class="big" id="res-main">--</div>
+        <div class="small" id="res-sub"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <span>Prices are taken from <a href="https://www.zera.co.zw/" rel="noopener">ZERA</a> and refreshed automatically. Always confirm at the pump.</span>
+    <span>&copy; 2026 Naboth Sithole - Zimbabwe Tech Projects</span>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const state = { mode:'litres', fuel:'petrol', cur:'usd', show:'both' };
+const NAMES = { petrol:'Petrol', diesel:'Diesel' };
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let fuel = null, hist = [], chart = null;
+
+const utc = iso => new Date(iso + 'T00:00:00Z');
+const fmtDate = d => d.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' });
+const fmtMonth = d => d.toLocaleDateString('en-GB', { month:'short', year:'numeric', timeZone:'UTC' });
+const isoOf = dmy => { const [d,m,y] = dmy.split('-'); return `${y}-${m}-${d}`; };
+const usd = n => '$' + n.toFixed(2);
+const zig = n => 'ZiG ' + n.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
+
+/* Price history including today's price, sorted by date */
+function points(key){
+  const iso = isoOf(fuel.last_updated);
+  const p = hist.map(e => ({ d:e.date, v:+e[key] }));
+  if (!p.some(x => x.d === iso)) p.push({ d:iso, v:+fuel[key].usd });
+  return p.sort((a,b) => a.d.localeCompare(b.d));
+}
+
+/* One orchestrated moment: the pump counts up when the page opens */
+function countUp(el, target){
+  if (reduceMotion) { el.textContent = target.toFixed(2); return; }
+  const t0 = performance.now(), dur = 900;
+  const step = t => {
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = (target * e).toFixed(2);
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function renderPumps(){
+  const iso = isoOf(fuel.last_updated);
+  $('update-date').textContent = `ZERA prices effective ${fmtDate(utc(iso))}`;
+  $('petrol-tag').textContent = fuel.petrol.blend || 'E5';
+  for (const key of ['petrol','diesel']){
+    countUp($(key + '-usd'), +fuel[key].usd);
+    $(key + '-zig').textContent = zig(+fuel[key].zig);
+    const prev = points(key).filter(p => p.d < iso).pop();
+    const box = $(key + '-delta');
+    if (!prev){ box.textContent = ''; continue; }
+    const diff = +fuel[key].usd - prev.v, pct = (diff / prev.v) * 100;
+    const cls = Math.abs(diff) < 0.005 ? 'flat' : diff > 0 ? 'up' : 'down';
+    const word = cls === 'flat' ? 'No change' : (diff > 0 ? '▲ Up ' : '▼ Down ') + usd(Math.abs(diff)) + ` (${Math.abs(pct).toFixed(1)}%)`;
+    box.innerHTML = `<span class="chip ${cls}">${word}</span><span>since ${fmtDate(utc(prev.d))}</span>`;
+  }
+}
+
+function renderExtras(){
+  const lpg = fuel.lpg, el = fuel.electricity;
+  $('card-lpg').hidden = !lpg;
+  if (lpg){ countUp($('lpg-usd'), +lpg.usd); $('lpg-zig').textContent = zig(+lpg.zig); }
+  $('card-elec').hidden = !el;
+  if (el){
+    countUp($('elec-usd'), +el.usd);
+    $('elec-zig').textContent = zig(+el.zig);
+    $('elec-unit').textContent = `US dollars per first ${el.units || 50} units`;
+  }
+}
+
+function renderStats(){
+  let html = '<div class="stats-head"><span></span><span></span><span>Lowest on record</span><span>Highest on record</span></div>';
+  for (const key of ['petrol','diesel']){
+    const p = points(key);
+    const lo = p.reduce((a,b) => b.v < a.v ? b : a), hi = p.reduce((a,b) => b.v > a.v ? b : a);
+    const cell = x => `<span class="cell"><strong>${usd(x.v)}</strong>${fmtMonth(utc(x.d))}</span>`;
+    html += `<div class="srow"><span class="dot" style="background:var(--c-${key})"></span><b>${NAMES[key]}</b>${cell(lo)}${cell(hi)}</div>`;
+  }
+  $('stats').innerHTML = html;
+}
+
+function drawChart(){
+  if (!fuel) return;
+  if (chart) chart.destroy();
+  const keys = state.show === 'both' ? ['petrol','diesel'] : [state.show];
+  const muted = css('--muted'), line = css('--line');
+  const ctx = $('priceChart').getContext('2d');
+  const xs = keys.flatMap(k => points(k)).map(p => Date.parse(p.d));
+  const datasets = keys.map(k => {
+    const color = css('--c-' + k);
+    return {
+      label: NAMES[k], borderColor: color, borderWidth: 3, stepped: 'after',
+      pointRadius: 5, pointHoverRadius: 7, pointBackgroundColor: css('--card'), pointBorderColor: color, pointBorderWidth: 3,
+      fill: keys.length === 1,
+      backgroundColor: c => {
+        const a = c.chart.chartArea; if (!a) return color + '22';
+        const g = c.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+        g.addColorStop(0, color + '55'); g.addColorStop(1, color + '00'); return g;
+      },
+      data: points(k).map(p => ({ x: Date.parse(p.d), y: p.v }))
+    };
+  });
+  chart = new Chart(ctx, {
+    type: 'line', data: { datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      animation: reduceMotion ? false : { duration: 700 },
+      plugins: {
+        legend: { display: keys.length > 1, position: 'bottom', labels: { color: muted, usePointStyle: true, boxWidth: 8, font: { family: 'Barlow, sans-serif', size: 13 } } },
+        tooltip: {
+          backgroundColor: '#0b0c0e', borderColor: '#2a2f34', borderWidth: 1, titleColor: '#ffb81f', bodyColor: '#eceff1', padding: 12, cornerRadius: 8,
+          titleFont: { family: 'Barlow, sans-serif', weight: '600', size: 13 }, bodyFont: { family: 'Barlow, sans-serif', size: 14 },
+          callbacks: {
+            title: items => fmtDate(new Date(items[0].parsed.x)),
+            label: i => ` ${i.dataset.label}: ${usd(i.parsed.y)} per litre`
+          }
         }
+      },
+      scales: {
+        x: { type: 'linear', min: Math.min(...xs) - 9 * 864e5, max: Math.max(...xs) + 14 * 864e5,
+             grid: { display: false }, border: { color: line },
+             ticks: { color: muted, maxTicksLimit: 6, maxRotation: 0, callback: v => new Date(v).toLocaleDateString('en-GB', { month:'short', year:'2-digit' }) } },
+        y: { grace: '8%', grid: { color: line }, border: { display: false },
+             ticks: { color: muted, callback: v => '$' + v.toFixed(2) } }
+      }
+    }
+  });
+}
 
-        async function updateUI() {
-            try {
-                // Fetch current data (cache-busting so a stale copy is not reused)
-                const response = await fetch('data.json?t=' + Date.now());
-                fuelData = await response.json();
+/* Calculator */
+function renderChips(){
+  const sets = { litres:[10,20,40,60], budget: state.cur === 'usd' ? [5,10,20,50] : [200,500,1000,2000] };
+  const unit = state.mode === 'litres' ? ' L' : '';
+  const pre = state.mode === 'budget' ? (state.cur === 'usd' ? '$' : 'ZiG ') : '';
+  $('chips').innerHTML = sets[state.mode].map(n => `<button type="button" data-n="${n}">${pre}${n}${unit}</button>`).join('');
+}
+function calculate(){
+  if (!fuel) return;
+  const p = fuel[state.fuel], pu = +p.usd, pz = +p.zig, v = parseFloat($('amount').value) || 0;
+  if (state.mode === 'litres'){
+    $('res-main').textContent = usd(v * pu);
+    $('res-sub').textContent = `${zig(v * pz)} for ${v} litres of ${state.fuel}`;
+  } else {
+    const L = state.cur === 'usd' ? v / pu : v / pz;
+    $('res-main').textContent = L.toFixed(1) + ' litres';
+    $('res-sub').textContent = `of ${state.fuel} at ${usd(pu)} (${zig(pz)}) per litre`;
+  }
+}
 
-                document.getElementById('update-date').innerText = `Updated: ${fuelData.last_updated}`;
-                document.getElementById('petrol-name').innerText = petrolLabel();
-                document.getElementById('petrol-usd').innerText = `$${fuelData.petrol.usd}`;
-                document.getElementById('petrol-zig').innerText = `ZiG ${fuelData.petrol.zig}`;
-                document.getElementById('diesel-usd').innerText = `$${fuelData.diesel.usd}`;
-                document.getElementById('diesel-zig').innerText = `ZiG ${fuelData.diesel.zig}`;
+/* Controls */
+document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const key = seg.dataset.key; state[key] = b.dataset.v;
+  if (key === 'show') return drawChart();
+  if (key === 'mode'){
+    $('cur-seg').hidden = state.mode !== 'budget';
+    $('amount').value = state.mode === 'litres' ? 60 : (state.cur === 'usd' ? 20 : 500);
+  }
+  if (key === 'cur') $('amount').value = state.cur === 'usd' ? 20 : 500;
+  renderChips(); calculate();
+}));
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('amount').value = b.dataset.n; calculate();
+});
+$('amount').addEventListener('input', calculate);
 
-                calculate();
+$('whatsapp-btn').addEventListener('click', () => {
+  if (!fuel) return;
+  const blend = fuel.petrol.blend ? ` (${fuel.petrol.blend})` : '';
+  const extra = (fuel.lpg ? `\n🔥 LPG: $${fuel.lpg.usd} per kg (ZiG ${fuel.lpg.zig})` : '')
+    + (fuel.electricity ? `\n⚡ Electricity, first ${fuel.electricity.units || 50} units: $${fuel.electricity.usd} (ZiG ${fuel.electricity.zig})` : '');
+  const text = `🇿🇼 Zimbabwe energy prices, ZERA, ${fmtDate(utc(isoOf(fuel.last_updated)))}\n\n⛽ Petrol${blend}: $${fuel.petrol.usd} (ZiG ${fuel.petrol.zig})\n⛽ Diesel (D50): $${fuel.diesel.usd} (ZiG ${fuel.diesel.zig})${extra}\n\nFuel prices are per litre. Latest prices and a fill-up calculator:\n${location.href}`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+});
 
-                // Fetch history for chart
-                const histResponse = await fetch('history.json?t=' + Date.now());
-                historyData = await histResponse.json();
-                renderChart(historyData);
-
-            } catch (error) {
-                console.error('Error loading data:', error);
-                document.getElementById('update-date').innerText = 'Error loading data';
-            }
-        }
-
-        function renderChart(data) {
-            const ctx = document.getElementById('priceChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: data.map(d => d.date),
-                    datasets: [
-                        {
-                            label: 'Petrol',
-                            data: data.map(d => d.petrol),
-                            borderColor: '#e74c3c',
-                            tension: 0.3,
-                            fill: false
-                        },
-                        {
-                            label: 'Diesel',
-                            data: data.map(d => d.diesel),
-                            borderColor: '#2c3e50',
-                            tension: 0.3,
-                            fill: false
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    plugins: {
-                        legend: { position: 'bottom' }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: false,
-                            title: { display: true, text: 'USD Price' }
-                        }
-                    }
-                }
-            });
-        }
-
-        function calculate() {
-            if (!fuelData) return;
-            const liters = parseFloat(document.getElementById('liters').value) || 0;
-            const type = document.getElementById('fuel-type').value;
-            const price = parseFloat(fuelData[type].usd);
-            const total = (liters * price).toFixed(2);
-            document.getElementById('total-cost').innerText = `Total: $${total} USD`;
-        }
-
-        document.getElementById('whatsapp-btn').addEventListener('click', () => {
-            if (!fuelData) return;
-            const text = `🇿🇼 Zimbabwe Fuel Update (${fuelData.last_updated}):\n\n⛽ ${petrolLabel()}: $${fuelData.petrol.usd} (ZiG ${fuelData.petrol.zig})\n⛽ Diesel (D50): $${fuelData.diesel.usd} (ZiG ${fuelData.diesel.zig})\n\nCheck live updates here:\n${window.location.href}`;
-            const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-            window.open(url, '_blank');
-        });
-
-        document.getElementById('liters').addEventListener('input', calculate);
-        document.getElementById('fuel-type').addEventListener('change', calculate);
-
-        updateUI();
-    </script>
+async function init(){
+  try {
+    const t = Date.now();
+    const [d, h] = await Promise.all([
+      fetch('data.json?t=' + t).then(r => { if (!r.ok) throw new Error('data'); return r.json(); }),
+      fetch('history.json?t=' + t).then(r => { if (!r.ok) throw new Error('history'); return r.json(); })
+    ]);
+    fuel = d; hist = h;
+    renderPumps(); renderExtras(); renderStats(); drawChart(); renderChips(); calculate();
+  } catch (err) {
+    console.error(err);
+    $('update-date').textContent = 'Prices could not be loaded';
+    $('status').textContent = 'Could not load the price files. Refresh the page, or check the prices at zera.co.zw.';
+  }
+}
+init();
+</script>
 </body>
 </html>

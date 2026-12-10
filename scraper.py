@@ -1,7 +1,7 @@
 """
 Zimbabwe Fuel Pulse scraper.
 
-Reads the current fuel prices from the ZERA homepage and writes:
+Reads the current fuel, LPG and electricity prices from the ZERA homepage and writes:
   - data.json     (latest prices, shown on the dashboard)
   - history.json  (one entry per ZERA price date, used for the chart)
 
@@ -97,6 +97,38 @@ def parse(text):
         },
     }
 
+    # Optional extras (LPG, electricity). If one cannot be read, it is left out
+    # with a warning, so a layout change never blocks the fuel prices.
+    lpg_match = re.search(
+        r"LPG\s*\$\s*(\d+\.\d+)\s*USD Per Kg.{0,60}?\$\s*(\d+\.\d+)\s*ZWG Per Kg",
+        text,
+        re.I,
+    )
+    elec_match = re.search(
+        r"Electricity\s*\$\s*(\d+\.\d+)\s*USD Per\s+(?:first\s+)?(\d+)\s+Units?"
+        r".{0,60}?\$\s*(\d+\.\d+)\s*ZWG",
+        text,
+        re.I,
+    )
+    if lpg_match:
+        data["lpg"] = {"usd": lpg_match.group(1), "zig": lpg_match.group(2)}
+    else:
+        print("WARNING: LPG price not found on the page, skipping it.", file=sys.stderr)
+    if elec_match:
+        data["electricity"] = {
+            "usd": elec_match.group(1),
+            "units": elec_match.group(2),
+            "zig": elec_match.group(3),
+        }
+    else:
+        print("WARNING: electricity price not found on the page, skipping it.", file=sys.stderr)
+    for extra in ("lpg", "electricity"):
+        if extra in data and not (
+            0.1 <= float(data[extra]["usd"]) <= 100 and 1 <= float(data[extra]["zig"]) <= 5000
+        ):
+            print(f"WARNING: {extra} price looks wrong, skipping it.", file=sys.stderr)
+            del data[extra]
+
     # Make sure the date is a real date.
     datetime.strptime(data["last_updated"], "%d-%m-%Y")
 
@@ -167,6 +199,11 @@ def main():
         f"${data['petrol']['usd']} / ZiG {data['petrol']['zig']}"
     )
     print(f"  Diesel (D50): ${data['diesel']['usd']} / ZiG {data['diesel']['zig']}")
+    if "lpg" in data:
+        print(f"  LPG: ${data['lpg']['usd']} per kg / ZiG {data['lpg']['zig']}")
+    if "electricity" in data:
+        e = data["electricity"]
+        print(f"  Electricity (first {e['units']} units): ${e['usd']} / ZiG {e['zig']}")
     print("  History: " + ("new entry added" if added else "date already recorded"))
 
 
