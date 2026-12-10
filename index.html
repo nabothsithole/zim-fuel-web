@@ -175,7 +175,7 @@
         <!-- Petrol Card -->
         <div class="price-card">
             <div class="fuel-info">
-                <div class="fuel-name">Petrol (E5)</div>
+                <div class="fuel-name" id="petrol-name">Petrol</div>
                 <div class="fuel-zig">ZERA Regulated</div>
             </div>
             <div class="price-tag">
@@ -199,7 +199,7 @@
         <div class="calculator">
             <h3>Tank Cost Calculator</h3>
             <div class="calc-group">
-                <input type="number" id="liters" value="60" placeholder="Liters">
+                <input type="number" id="liters" value="60" placeholder="Liters" min="0">
                 <select id="fuel-type">
                     <option value="petrol">Petrol</option>
                     <option value="diesel">Diesel</option>
@@ -223,18 +223,27 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chart.js pinned to an exact version so the page does not change unexpectedly -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script>
         let fuelData = null;
         let historyData = null;
 
+        // Petrol blend label, for example "Petrol (E20)". Falls back to plain "Petrol"
+        // if the data file has no blend value.
+        function petrolLabel() {
+            const blend = fuelData && fuelData.petrol && fuelData.petrol.blend;
+            return blend ? `Petrol (${blend})` : 'Petrol';
+        }
+
         async function updateUI() {
             try {
-                // Fetch current data
-                const response = await fetch('data.json');
+                // Fetch current data (cache-busting so a stale copy is not reused)
+                const response = await fetch('data.json?t=' + Date.now());
                 fuelData = await response.json();
 
                 document.getElementById('update-date').innerText = `Updated: ${fuelData.last_updated}`;
+                document.getElementById('petrol-name').innerText = petrolLabel();
                 document.getElementById('petrol-usd').innerText = `$${fuelData.petrol.usd}`;
                 document.getElementById('petrol-zig').innerText = `ZiG ${fuelData.petrol.zig}`;
                 document.getElementById('diesel-usd').innerText = `$${fuelData.diesel.usd}`;
@@ -243,7 +252,7 @@
                 calculate();
 
                 // Fetch history for chart
-                const histResponse = await fetch('history.json');
+                const histResponse = await fetch('history.json?t=' + Date.now());
                 historyData = await histResponse.json();
                 renderChart(historyData);
 
@@ -293,16 +302,16 @@
 
         function calculate() {
             if (!fuelData) return;
-            const liters = document.getElementById('liters').value;
+            const liters = parseFloat(document.getElementById('liters').value) || 0;
             const type = document.getElementById('fuel-type').value;
-            const price = fuelData[type].usd;
+            const price = parseFloat(fuelData[type].usd);
             const total = (liters * price).toFixed(2);
             document.getElementById('total-cost').innerText = `Total: $${total} USD`;
         }
 
         document.getElementById('whatsapp-btn').addEventListener('click', () => {
             if (!fuelData) return;
-            const text = `🇿🇼 Zimbabwe Fuel Update (${fuelData.last_updated}):\n\n⛽ Petrol (E5): $${fuelData.petrol.usd} (ZiG ${fuelData.petrol.zig})\n⛽ Diesel (D50): $${fuelData.diesel.usd} (ZiG ${fuelData.diesel.zig})\n\nCheck live updates here:\n${window.location.href}`;
+            const text = `🇿🇼 Zimbabwe Fuel Update (${fuelData.last_updated}):\n\n⛽ ${petrolLabel()}: $${fuelData.petrol.usd} (ZiG ${fuelData.petrol.zig})\n⛽ Diesel (D50): $${fuelData.diesel.usd} (ZiG ${fuelData.diesel.zig})\n\nCheck live updates here:\n${window.location.href}`;
             const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
             window.open(url, '_blank');
         });

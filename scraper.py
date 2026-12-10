@@ -1,87 +1,174 @@
-import requests
-import re
+"""
+Zimbabwe Fuel Pulse scraper.
+
+Reads the current fuel prices from the ZERA homepage and writes:
+  - data.json     (latest prices, shown on the dashboard)
+  - history.json  (one entry per ZERA price date, used for the chart)
+
+Design rules:
+  1. No hardcoded fallback prices. If anything cannot be read, the script
+     prints an error, exits with code 1, and leaves existing files untouched.
+     (This lets a scheduled GitHub Action show a red run instead of silently
+     publishing stale numbers with a fresh date.)
+  2. The petrol blend name (E5, E20, ...) is read from the page, not assumed.
+  3. Prices are sanity-checked before anything is saved.
+"""
+
 import json
+import re
+import sys
 from datetime import datetime
+from html import unescape
 
-def scrape_zera():
-    url = "https://www.zera.co.zw/"
+import requests
+
+URL = "https://www.zera.co.zw/"
+DATA_FILE = "data.json"
+HISTORY_FILE = "history.json"
+HISTORY_LIMIT = 12  # keep the last 12 price changes for the chart
+
+# Sanity limits, to catch a scrape that grabbed the wrong number.
+USD_MIN, USD_MAX = 0.5, 10.0
+ZIG_MIN, ZIG_MAX = 5.0, 500.0
+
+
+def fetch_text():
+    """Download the ZERA homepage and return it as one line of plain text."""
+    response = requests.get(
+        URL,
+        timeout=20,
+        headers={"User-Agent": "Mozilla/5.0 (zim-fuel-web price tracker)"},
+    )
+    response.raise_for_status()
+
+    html = response.text
+    # Remove scripts and styles, then strip every remaining tag.
+    html = re.sub(r"(?is)<(script|style).*?</\1>", " ", html)
+    text = re.sub(r"(?s)<[^>]+>", " ", html)
+    text = unescape(text)
+    # Collapse all whitespace (including line breaks) into single spaces.
+    return re.sub(r"\s+", " ", text)
+
+
+def parse(text):
+    """Pull the date and the petrol and diesel prices out of the page text."""
+    date_match = re.search(r"As Of:\s*(\d{2}-\d{2}-\d{4})", text)
+
+    # Example after tag stripping:
+    # Petrol Blend (E20) $ 1.98 USD Per Litre - per zwg $ 52.63 ZWG Per Litre
+    petrol_match = re.search(
+        r"Petrol Blend \((E\d+)\)\s*\$\s*(\d+\.\d+)\s*USD Per Litre"
+        r".{0,60}?\$\s*(\d+\.\d+)\s*ZWG Per Litre",
+        text,
+    )
+
+    # Example: Diesel (D50) $ 2.01 USD Per Litre $ 53.31 ZWG Per Litre
+    diesel_match = re.search(
+        r"Diesel \(D50\)\s*\$\s*(\d+\.\d+)\s*USD Per Litre"
+        r".{0,60}?\$\s*(\d+\.\d+)\s*ZWG Per Litre",
+        text,
+    )
+
+    missing = [
+        name
+        for name, match in (
+            ("date", date_match),
+            ("petrol", petrol_match),
+            ("diesel", diesel_match),
+        )
+        if match is None
+    ]
+    if missing:
+        raise ValueError(
+            "Could not find these on the ZERA page: " + ", ".join(missing)
+            + ". The page layout or wording may have changed."
+        )
+
+    data = {
+        "last_updated": date_match.group(1),
+        "petrol": {
+            "blend": petrol_match.group(1),
+            "usd": petrol_match.group(2),
+            "zig": petrol_match.group(3),
+        },
+        "diesel": {
+            "usd": diesel_match.group(1),
+            "zig": diesel_match.group(2),
+        },
+    }
+
+    # Make sure the date is a real date.
+    datetime.strptime(data["last_updated"], "%d-%m-%Y")
+
+    # Make sure the numbers are believable.
+    for fuel in ("petrol", "diesel"):
+        usd = float(data[fuel]["usd"])
+        zig = float(data[fuel]["zig"])
+        if not (USD_MIN <= usd <= USD_MAX):
+            raise ValueError(f"{fuel} USD price looks wrong: {usd}")
+        if not (ZIG_MIN <= zig <= ZIG_MAX):
+            raise ValueError(f"{fuel} ZiG price looks wrong: {zig}")
+
+    return data
+
+
+def load_history():
     try:
-        response = requests.get(url, timeout=10)
-        response.raise_for_status()
-        html = response.text
-        
-        # Extract from og:description meta tag which seems to have the most condensed info
-        # Example: As Of: 04-03-2026 CURRENT FUEL PRICES Current Energy Prices Petrol Blend (E5) $ 1.71 USD Per Litre per zwg $ 44.01 ZWG
-        match = re.search(r'As Of: (\d{2}-\d{2}-\d{4}) CURRENT FUEL PRICES.*?Petrol Blend \(E5\) \$ (\d+\.\d+) USD Per Litre per zwg \$ (\d+\.\d+) ZWG', html)
-        
-        if not match:
-            # Try a broader search if the specific one fails
-            # We also need Diesel (D50)
-            date_match = re.search(r'As Of: (\d{2}-\d{2}-\d{4})', html)
-            date = date_match.group(1) if date_match else datetime.now().strftime("%d-%m-%Y")
-            
-            petrol_usd = re.search(r'Petrol Blend \(E5\).*?\$ (\d+\.\d+) USD', html)
-            petrol_zwg = re.search(r'Petrol Blend \(E5\).*?\$ (\d+\.\d+) ZWG', html)
-            
-            diesel_usd = re.search(r'Diesel \(D50\).*?\$ (\d+\.\d+) USD', html)
-            diesel_zwg = re.search(r'Diesel \(D50\).*?\$ (\d+\.\d+) ZWG', html)
-            
-            data = {
-                "last_updated": date,
-                "petrol": {
-                    "usd": petrol_usd.group(1) if petrol_usd else "1.71",
-                    "zig": petrol_zwg.group(1) if petrol_zwg else "44.01"
-                },
-                "diesel": {
-                    "usd": diesel_usd.group(1) if diesel_usd else "1.77",
-                    "zig": diesel_zwg.group(1) if diesel_zwg else "45.55"
-                }
-            }
-        else:
-            # We still need Diesel for the first match case
-            diesel_usd = re.search(r'Diesel \(D50\).*?\$ (\d+\.\d+) USD', html)
-            diesel_zwg = re.search(r'Diesel \(D50\).*?\$ (\d+\.\d+) ZWG', html)
-            
-            data = {
-                "last_updated": match.group(1),
-                "petrol": {
-                    "usd": match.group(2),
-                    "zig": match.group(3)
-                },
-                "diesel": {
-                    "usd": diesel_usd.group(1) if diesel_usd else "1.77",
-                    "zig": diesel_zwg.group(1) if diesel_zwg else "45.55"
-                }
-            }
-            
-        with open('data.json', 'w') as f:
-            json.dump(data, f, indent=4)
-        
-        # Update history.json
-        try:
-            with open('history.json', 'r') as f:
-                history = json.load(f)
-        except (FileNotFoundError, json.JSONDecodeError):
-            history = []
-            
-        # Only add if the date is new to avoid duplicates
-        if not any(entry['date'] == data['last_updated'] for entry in history):
-            history.append({
-                "date": data['last_updated'],
-                "petrol": float(data['petrol']['usd']),
-                "diesel": float(data['diesel']['usd'])
-            })
-            # Keep last 12 entries for a clean year view
-            history = history[-12:]
-            with open('history.json', 'w') as f:
-                json.dump(history, f, indent=4)
-        
-        print("Scraping successful. Data saved to data.json and history.json")
-        return data
+        with open(HISTORY_FILE, "r") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return []
 
-    except Exception as e:
-        print(f"Error scraping ZERA: {e}")
-        return None
+
+def update_history(data):
+    """Add today's ZERA price to the history if that date is not already there."""
+    history = load_history()
+
+    # Store dates as YYYY-MM-DD so they match the existing history entries.
+    iso_date = datetime.strptime(data["last_updated"], "%d-%m-%Y").strftime("%Y-%m-%d")
+
+    if any(entry.get("date") == iso_date for entry in history):
+        return False
+
+    history.append(
+        {
+            "date": iso_date,
+            "petrol": float(data["petrol"]["usd"]),
+            "diesel": float(data["diesel"]["usd"]),
+        }
+    )
+    history.sort(key=lambda entry: entry["date"])
+    history = history[-HISTORY_LIMIT:]
+
+    with open(HISTORY_FILE, "w") as f:
+        json.dump(history, f, indent=4)
+    return True
+
+
+def main():
+    try:
+        data = parse(fetch_text())
+    except Exception as error:
+        print(
+            f"SCRAPE FAILED. Existing files were left untouched.\nReason: {error}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    with open(DATA_FILE, "w") as f:
+        json.dump(data, f, indent=4)
+
+    added = update_history(data)
+
+    print("Scrape successful.")
+    print(f"  Date:   {data['last_updated']}")
+    print(
+        f"  Petrol ({data['petrol']['blend']}): "
+        f"${data['petrol']['usd']} / ZiG {data['petrol']['zig']}"
+    )
+    print(f"  Diesel (D50): ${data['diesel']['usd']} / ZiG {data['diesel']['zig']}")
+    print("  History: " + ("new entry added" if added else "date already recorded"))
+
 
 if __name__ == "__main__":
-    scrape_zera()
+    main()
