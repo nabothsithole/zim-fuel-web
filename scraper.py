@@ -12,12 +12,14 @@ Design rules:
      publishing stale numbers with a fresh date.)
   2. The petrol blend name (E5, E20, ...) is read from the page, not assumed.
   3. Prices are sanity-checked before anything is saved.
+  4. Every successful run stamps data.json with "checked_at" (UTC), so the site
+     can warn visitors if the scraper has stopped running.
 """
 
 import json
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from html import unescape
 
 import requests
@@ -25,7 +27,7 @@ import requests
 URL = "https://www.zera.co.zw/"
 DATA_FILE = "data.json"
 HISTORY_FILE = "history.json"
-HISTORY_LIMIT = 12  # keep the last 12 price changes for the chart
+HISTORY_LIMIT = 30  # keep the last 30 price changes for the chart
 
 # Sanity limits, to catch a scrape that grabbed the wrong number.
 USD_MIN, USD_MAX = 0.5, 10.0
@@ -186,6 +188,9 @@ def main():
             file=sys.stderr,
         )
         sys.exit(1)
+
+    # Proof that the scraper ran and read the page successfully just now.
+    data["checked_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     with open(DATA_FILE, "w") as f:
         json.dump(data, f, indent=4)

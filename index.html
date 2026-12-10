@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zimbabwe Fuel Pulse | Official ZERA fuel prices</title>
 <meta name="description" content="Current ZERA petrol and diesel prices in Zimbabwe, a fill-up calculator and the price history.">
+<meta name="theme-color" content="#0f1113">
+<link rel="canonical" href="https://nabothsithole.github.io/zim-fuel-web/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zimbabwe Fuel Pulse">
+<meta property="og:title" content="Zimbabwe Fuel Pulse | Official ZERA fuel prices">
+<meta property="og:description" content="Today's ZERA petrol, diesel, LPG and electricity prices in Zimbabwe, with a fill-up calculator and trip cost planner.">
+<meta property="og:url" content="https://nabothsithole.github.io/zim-fuel-web/">
+<meta property="og:image" content="https://nabothsithole.github.io/zim-fuel-web/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Zimbabwe Fuel Pulse: official ZERA fuel prices">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
@@ -138,6 +153,9 @@ footer a{color:inherit}
   .stats{margin-top:8px;padding-top:8px;gap:4px;flex:none}
   .cell strong{font-size:18px}
   .tools{overflow-y:auto}
+  .row-head{flex-wrap:nowrap}
+  .row-head>div:first-child{flex:1;min-width:0}
+  .row-head .seg{flex:none}
   footer{flex:none;margin-top:6px;font-size:12px;display:flex;flex-wrap:wrap;gap:2px 20px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -201,7 +219,7 @@ footer a{color:inherit}
       <div class="row-head">
         <div>
           <h2 id="trend-h">Price history</h2>
-          <p class="hint">Prices hold until ZERA changes them, so the lines step. Changes between Mar and Dec 2026 may be missing.</p>
+          <p class="hint">Prices hold until ZERA changes them, so the lines step. A few changes in Jul and Aug 2026 may be missing.</p>
         </div>
         <div class="seg" data-key="show" role="group" aria-label="Fuel shown on chart">
           <button type="button" data-v="both" aria-pressed="true">Both</button>
@@ -326,7 +344,14 @@ function countUp(el, target){
 
 function renderPumps(){
   const iso = isoOf(fuel.last_updated);
-  $('update-date').textContent = `ZERA prices effective ${fmtDate(utc(iso))}`;
+  let note = '';
+  const t = Date.parse(fuel.checked_at || '');
+  if (!isNaN(t)){
+    const h = Math.max(0, Math.round((Date.now() - t) / 36e5));
+    note = ' · checked ' + (h < 1 ? 'just now' : h < 48 ? h + ' h ago' : Math.round(h / 24) + ' days ago');
+    if (h > 72) $('status').textContent = `These prices were last checked ${Math.round(h / 24)} days ago and may be out of date. Confirm at zera.co.zw.`;
+  }
+  $('update-date').textContent = `ZERA prices effective ${fmtDate(utc(iso))}${note}`;
   $('petrol-tag').textContent = fuel.petrol.blend || 'E5';
   for (const key of ['petrol','diesel']){
     countUp($(key + '-usd'), +fuel[key].usd);
@@ -480,7 +505,17 @@ let lastTrip = null;
 // Rough, typical petrol fuel use in mixed driving, by engine size (litres). Diesel is assumed ~15% lower.
 const ENGINES = [[1.0,5.5],[1.3,6.5],[1.5,7],[1.8,8],[2.0,9],[2.5,10],[3.0,12]];
 const DIESEL_FACTOR = 0.85;
-const ROUTES = [['Harare','Bulawayo'],['Harare','Chinhoyi'],['Harare','Mutare'],['Harare','Victoria Falls'],['Bulawayo','Victoria Falls']];
+// Popular routes with approximate road distances (km). Used when the live routing service is unreachable.
+const ROUTES = [['Harare','Bulawayo',439],['Harare','Chinhoyi',115],['Harare','Mutare',263],['Harare','Victoria Falls',878],['Bulawayo','Victoria Falls',440]];
+function knownRoute(f, t){
+  const x = f.trim().toLowerCase(), y = t.trim().toLowerCase();
+  for (const [a, b, km] of ROUTES){
+    const p = a.toLowerCase(), q = b.toLowerCase();
+    if (p === x && q === y) return { a:{ name:a }, b:{ name:b }, d:{ km, mins:null, exact:true, table:true } };
+    if (p === y && q === x) return { a:{ name:b }, b:{ name:a }, d:{ km, mins:null, exact:true, table:true } };
+  }
+  return null;
+}
 
 async function geocode(q){
   const key = q.trim().toLowerCase();
@@ -520,13 +555,17 @@ async function planTrip(){
   if (!f || !t){ out.innerHTML = '<p class="note">Enter both a starting point and a destination.</p>'; return; }
   const btn = $('trip-go'); btn.disabled = true;
   out.innerHTML = '<p class="note">Finding the route...</p>';
+  const kn = knownRoute(f, t);
   try {
-    const [a, b] = await Promise.all([geocode(f), geocode(t)]);
+    let a, b;
+    try { [a, b] = await Promise.all([geocode(f), geocode(t)]); }
+    catch (e) { if (kn){ lastTrip = kn; renderTrip(); saveTrip(); return; } throw e; }
     if (!a || !b){
       out.innerHTML = `<p class="note">Could not find "${esc(!a ? f : t)}". Try the town name, for example Masvingo.</p>`;
       lastTrip = null; return;
     }
     lastTrip = { a, b, d: await drive(a, b) };
+    if (!lastTrip.d.exact && kn) lastTrip = kn;   // a table distance beats a straight-line guess
     renderTrip(); saveTrip();
   } catch (e) {
     console.error(e);
@@ -578,6 +617,7 @@ function renderTrip(){
       ${n.people > 1 ? `<div><dt>Per person (${n.people})</dt><dd>${usd(n.costU / n.people)}</dd></div>` : ''}
     </dl></div>
     <p class="note">${esc(a.name)} to ${esc(b.name)}. Based on ${n.cons} L per 100 km ${n.own ? '(your figure)' : `(a rough estimate for a ${n.engine} L engine)`} at today's ZERA price. Real use varies with load, speed and road conditions.${n.own ? '' : ' For a more accurate cost, enter your own fuel use.'}</p>
+    ${d.table ? '<p class="note">Approximate road distance from a built-in table, because the live routing service could not be reached.</p>' : ''}
     ${d.exact ? '' : '<p class="note warn">This is an estimate from the straight-line distance, because the routing service could not be reached. The real road distance may differ.</p>'}
     <button type="button" class="share" id="trip-share">Share this trip on WhatsApp</button>`;
 }
@@ -646,6 +686,7 @@ async function init(){
   }
 }
 init();
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 </body>
 </html>
