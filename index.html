@@ -41,7 +41,14 @@ button,input{font:inherit;color:inherit}
 
 header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
 h1{font-family:var(--display);font-weight:800;font-size:clamp(38px,7vw,56px);line-height:.95;margin:0}
-.sub{margin:6px 0 0;color:var(--muted)}
+.sub{margin:6px 0 0;color:var(--muted);display:flex;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.logo{width:clamp(40px,6vh,56px);aspect-ratio:1;flex:none;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;box-shadow:0 0 24px #ffb81f22}
+.logo svg{width:62%;height:62%;fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+h1 .hl{color:var(--accent)}
+.flag{width:24px;height:16px;border-radius:3px;position:relative;flex:none;overflow:hidden;
+  background:linear-gradient(#1a8b3c 0 14.3%,#ffd200 0 28.6%,#d40000 0 42.9%,#000 0 57.2%,#d40000 0 71.5%,#ffd200 0 85.8%,#1a8b3c 0)}
+.flag::before{content:"";position:absolute;inset:0;background:#fff;clip-path:polygon(0 0,46% 50%,0 100%)}
 .share{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:600;cursor:pointer}
 .share:hover{border-color:var(--muted)}
 .share svg{width:18px;height:18px;fill:currentColor}
@@ -62,6 +69,16 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(38px,7vw,56px);lin
 .unit{font-size:13px;color:var(--muted);margin-top:2px}
 .zig{font-family:var(--display);font-weight:700;font-size:26px;color:var(--ink);margin-top:4px;font-variant-numeric:tabular-nums}
 .delta{margin-top:10px;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:24px}
+.pump{border-top:3px solid var(--fuel)}
+#card-lpg{--fuel:#4fd1c5} #card-elec{--fuel:#7aa2ff}
+.top2{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.spark{width:clamp(64px,7vw,116px);height:auto;flex:none;color:var(--fuel);opacity:.9}
+@media(max-width:1250px) and (min-width:900px){.spark{display:none}}
+.hactions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;color:var(--muted);font-size:14px;font-weight:500}
+.pill[hidden]{display:none}
+.pill i{width:8px;height:8px;border-radius:50%;background:#6fd08c;box-shadow:0 0 0 0 #6fd08c88;animation:beat 2s infinite}
+@keyframes beat{70%{box-shadow:0 0 0 8px #6fd08c00}100%{box-shadow:0 0 0 0 #6fd08c00}}
 .chip{border-radius:999px;padding:2px 10px;font-weight:600;font-size:13px;background:var(--screen);color:var(--ink)}
 .chip.up{color:#ff8a65}
 .chip.down{color:#6fd08c}
@@ -135,7 +152,7 @@ footer a{color:inherit}
   .wrap{height:100dvh;display:flex;flex-direction:column;padding:12px clamp(16px,2vw,32px) 8px}
   header{margin-bottom:8px;flex:none}
   h1{font-size:clamp(30px,5.5vh,48px)}
-  .sub{margin-top:2px;font-size:14px}
+  .sub{margin-top:3px;font-size:14px}
   #status{margin-bottom:6px}
   .pumps{flex:none;gap:12px;grid-template-columns:repeat(4,1fr)}
   .pump{padding:8px 12px}
@@ -165,14 +182,20 @@ footer a{color:inherit}
 <body>
 <div class="wrap">
   <header>
-    <div>
-      <h1>Zimbabwe Fuel Pulse</h1>
-      <p class="sub" id="update-date">Loading the latest ZERA prices...</p>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 13h5l2.5-7 4 13 2.5-6H22"/></svg></div>
+      <div>
+        <h1>Zimbabwe <span class="hl">Fuel Pulse</span></h1>
+        <p class="sub"><span class="flag" aria-hidden="true"></span><span id="update-date">Loading the latest ZERA prices...</span></p>
+      </div>
     </div>
+    <div class="hactions">
+    <span class="pill" id="insight" hidden><i></i><span id="insight-text"></span></span>
     <button class="share" id="whatsapp-btn" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
       Share on WhatsApp
     </button>
+    </div>
   </header>
   <div id="status" role="alert"></div>
 
@@ -180,7 +203,7 @@ footer a{color:inherit}
     <article class="pump petrol">
       <div class="pump-top"><span class="pump-name">Petrol</span><span class="tag" id="petrol-tag">E20</span></div>
       <div class="screen">
-        <div class="digits"><span class="cur">$</span><span id="petrol-usd">0.00</span></div>
+        <div class="top2"><div class="digits"><span class="cur">$</span><span id="petrol-usd">0.00</span></div><span id="petrol-spark"></span></div>
         <div class="unit">US dollars per litre</div>
         <div class="zig" id="petrol-zig">ZiG --</div>
       </div>
@@ -189,7 +212,7 @@ footer a{color:inherit}
     <article class="pump diesel">
       <div class="pump-top"><span class="pump-name">Diesel</span><span class="tag">D50</span></div>
       <div class="screen">
-        <div class="digits"><span class="cur">$</span><span id="diesel-usd">0.00</span></div>
+        <div class="top2"><div class="digits"><span class="cur">$</span><span id="diesel-usd">0.00</span></div><span id="diesel-spark"></span></div>
         <div class="unit">US dollars per litre</div>
         <div class="zig" id="diesel-zig">ZiG --</div>
       </div>
@@ -202,7 +225,7 @@ footer a{color:inherit}
         <div class="unit">US dollars per kg</div>
         <div class="zig" id="lpg-zig">ZiG --</div>
       </div>
-      <div class="delta"></div>
+      <div class="delta" id="lpg-note"></div>
     </article>
     <article class="pump other" id="card-elec" hidden>
       <div class="pump-top"><span class="pump-name">Electricity</span></div>
@@ -211,7 +234,7 @@ footer a{color:inherit}
         <div class="unit" id="elec-unit">US dollars per first 50 units</div>
         <div class="zig" id="elec-zig">ZiG --</div>
       </div>
-      <div class="delta"></div>
+      <div class="delta" id="elec-note"></div>
     </article>
   </section>
 
@@ -354,6 +377,15 @@ function countUp(el, target){
   requestAnimationFrame(step);
 }
 
+function spark(key){
+  const p = points(key).slice(-8); if (p.length < 2) return '';
+  const vs = p.map(x => x.v), lo = Math.min(...vs), hi = Math.max(...vs), W = 120, H = 44, pad = 5, n = p.length;
+  const x = i => pad + i * (W - 2 * pad) / (n - 1), y = v => hi === lo ? H / 2 : H - pad - (v - lo) * (H - 2 * pad) / (hi - lo);
+  let d = `M${x(0).toFixed(1)},${y(vs[0]).toFixed(1)}`;
+  for (let i = 1; i < n; i++) d += ` H${x(i).toFixed(1)} V${y(vs[i]).toFixed(1)}`;
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Recent ${NAMES[key]} price changes"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x(n - 1).toFixed(1)}" cy="${y(vs[n - 1]).toFixed(1)}" r="3.5" fill="currentColor"/></svg>`;
+}
+
 function renderPumps(){
   const iso = isoOf(fuel.last_updated);
   let note = '';
@@ -367,6 +399,7 @@ function renderPumps(){
   $('petrol-tag').textContent = fuel.petrol.blend || 'E5';
   for (const key of ['petrol','diesel']){
     countUp($(key + '-usd'), +fuel[key].usd);
+    $(key + '-spark').innerHTML = spark(key);
     $(key + '-zig').textContent = zig(+fuel[key].zig);
     const prev = points(key).filter(p => p.d < iso).pop();
     const box = $(key + '-delta');
@@ -378,15 +411,26 @@ function renderPumps(){
   }
 }
 
+function renderInsight(){
+  const gap = +fuel.diesel.usd - +fuel.petrol.usd, c = Math.round(Math.abs(gap) * 100);
+  $('insight-text').textContent = c === 0 ? 'Petrol and diesel cost the same today'
+    : gap > 0 ? `Diesel is ${c}¢ dearer than petrol` : `Petrol is ${c}¢ dearer than diesel`;
+  $('insight').hidden = false;
+}
+
 function renderExtras(){
   const lpg = fuel.lpg, el = fuel.electricity;
   $('card-lpg').hidden = !lpg;
-  if (lpg){ countUp($('lpg-usd'), +lpg.usd); $('lpg-zig').textContent = zig(+lpg.zig); }
+  if (lpg){
+    countUp($('lpg-usd'), +lpg.usd); $('lpg-zig').textContent = zig(+lpg.zig);
+    $('lpg-note').innerHTML = `<span class="chip">9 kg ≈ ${usd(9 * +lpg.usd)}</span><span>19 kg ≈ ${usd(19 * +lpg.usd)}</span>`;
+  }
   $('card-elec').hidden = !el;
   if (el){
     countUp($('elec-usd'), +el.usd);
     $('elec-zig').textContent = zig(+el.zig);
     $('elec-unit').textContent = `US dollars per first ${el.units || 50} units`;
+    $('elec-note').innerHTML = `<span class="chip">≈ $${(+el.usd / (+el.units || 50)).toFixed(3)} per unit</span>`;
   }
 }
 
@@ -693,7 +737,7 @@ async function init(){
       fetch('history.json?t=' + t).then(r => { if (!r.ok) throw new Error('history'); return r.json(); })
     ]);
     fuel = d; hist = h;
-    renderPumps(); renderExtras(); renderStats(); drawChart(); renderChips(); calculate();
+    renderPumps(); renderInsight(); renderExtras(); renderStats(); drawChart(); renderChips(); calculate();
   } catch (err) {
     console.error(err);
     $('update-date').textContent = 'Prices could not be loaded';
