@@ -19,40 +19,42 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
-.wrap{max-width:1440px;margin:0 auto;padding:40px clamp(16px,3vw,48px) 64px}
+.wrap{max-width:1600px;margin:0 auto;padding:32px clamp(16px,3vw,40px) 48px}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 
-header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
-h1{font-family:var(--display);font-weight:800;font-size:clamp(38px,7vw,60px);line-height:.95;margin:0}
-.sub{margin:8px 0 0;color:var(--muted)}
-.share{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-weight:600;cursor:pointer}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(38px,7vw,56px);line-height:.95;margin:0}
+.sub{margin:6px 0 0;color:var(--muted)}
+.share{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:600;cursor:pointer}
 .share:hover{border-color:var(--muted)}
 .share svg{width:18px;height:18px;fill:currentColor}
 
-.pumps{display:grid;gap:16px;grid-template-columns:1fr}
+.pumps{display:grid;gap:14px;grid-template-columns:1fr}
 @media(min-width:640px){.pumps{grid-template-columns:1fr 1fr}}
 @media(min-width:1100px){.pumps{grid-template-columns:repeat(4,1fr)}}
 .pump[hidden]{display:none}
-.pump{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.pump{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .pump.petrol{--fuel:var(--c-petrol)} .pump.diesel,.pump.other{--fuel:var(--c-diesel)}
-.pump-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.pump-name{font-weight:600;font-size:19px}
+.pump-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pump-name{font-weight:600;font-size:18px}
 .tag{border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600}
-.screen{background:var(--screen);border-radius:8px;padding:12px 16px 12px}
-.digits{font-family:var(--display);font-weight:800;color:var(--fuel);font-size:clamp(68px,15vw,96px);line-height:1;
+.screen{background:var(--screen);border-radius:8px;padding:10px 14px}
+.digits{font-family:var(--display);font-weight:800;color:var(--fuel);font-size:clamp(64px,13vw,88px);line-height:1;
   font-variant-numeric:tabular-nums;text-shadow:0 0 22px color-mix(in srgb,var(--fuel) 28%,transparent)}
 .digits .cur{font-size:.45em;vertical-align:.7em;margin-right:4px;opacity:.8}
 .unit{font-size:13px;color:var(--muted);margin-top:2px}
-.zig{font-family:var(--display);font-weight:700;font-size:28px;color:var(--ink);margin-top:6px;font-variant-numeric:tabular-nums}
-.delta{margin-top:12px;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.zig{font-family:var(--display);font-weight:700;font-size:26px;color:var(--ink);margin-top:4px;font-variant-numeric:tabular-nums}
+.delta{margin-top:10px;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:24px}
 .chip{border-radius:999px;padding:2px 10px;font-weight:600;font-size:13px;background:var(--screen);color:var(--ink)}
+.chip.up{color:#ff8a65}
+.chip.down{color:#6fd08c}
 
-.grid{display:grid;gap:16px;margin-top:16px;grid-template-columns:1fr}
-@media(min-width:900px){.grid{grid-template-columns:1.55fr 1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-.card h2{font-family:var(--display);font-weight:700;font-size:26px;margin:0 0 4px}
-.hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+.grid{display:grid;gap:14px;margin-top:14px;grid-template-columns:1fr}
+@media(min-width:900px){.grid{grid-template-columns:1.15fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.card h2{font-family:var(--display);font-weight:700;font-size:25px;margin:0 0 2px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 12px}
 .row-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 
 .seg{display:inline-flex;background:var(--screen);border-radius:9px;padding:3px;gap:2px}
@@ -60,8 +62,8 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(38px,7vw,60px);lin
 .seg button{border:0;background:transparent;border-radius:7px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--line);color:var(--ink)}
 
-.chart-box{position:relative;height:clamp(300px,28vw,400px)}
-.stats{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.chart-box{position:relative;height:clamp(260px,28vw,360px)}
+.stats{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:grid;gap:6px}
 .srow,.stats-head{display:grid;grid-template-columns:12px 80px 1fr 1fr;gap:10px;align-items:center;font-size:14px}
 .stats-head{font-size:12px;color:var(--muted)}
 .dot{width:10px;height:10px;border-radius:50%}
@@ -69,38 +71,75 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(38px,7vw,60px);lin
 .cell{color:var(--muted);line-height:1.2}
 .cell strong{display:block;color:var(--ink);font-family:var(--display);font-size:20px;font-weight:700}
 
-.field{display:flex;gap:8px;margin:14px 0 10px}
-.field input{flex:1;min-width:0;border:1px solid var(--line);background:var(--screen);border-radius:9px;padding:10px 12px;font-size:20px;font-weight:600}
-.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.field{display:flex;gap:8px;margin:12px 0 10px}
+.field input{flex:1;min-width:0;border:1px solid var(--line);background:var(--screen);border-radius:9px;padding:9px 12px;font-size:20px;font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .chips button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 12px;font-size:14px;cursor:pointer}
 .chips button:hover{border-color:var(--muted)}
-.result{background:var(--screen);border-radius:10px;padding:14px 16px}
-.result .big{font-family:var(--display);font-weight:800;font-size:44px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.chips button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.result{background:var(--screen);border-radius:10px;padding:12px 16px}
+.result .big{font-family:var(--display);font-weight:800;font-size:42px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
 .result .small{color:var(--muted);font-size:14px;margin-top:6px}
 
-.trip{margin-top:16px}
-.trip-grid{display:grid;gap:12px;grid-template-columns:1fr;margin:14px 0 12px}
-@media(min-width:520px){.trip-grid{grid-template-columns:1fr 1fr}}
-@media(min-width:1000px){.trip-grid{grid-template-columns:1.2fr 1.2fr .8fr .6fr}}
-.tf label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
-.tf input{width:100%;border:1px solid var(--line);background:var(--screen);border-radius:9px;padding:10px 12px;font-size:17px;font-weight:600}
-.chips button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.tabs{display:flex;width:100%;margin-bottom:14px}
+.tabs button{flex:1;padding:9px 12px;font-size:15px}
+.tabs button[aria-pressed="true"]{background:var(--accent);color:#14110a}
+.panel[hidden]{display:none}
+.two{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:520px){.two{grid-template-columns:1fr 1fr}}
+.blk{margin-bottom:14px}
+.blk .chips{margin:8px 0 0}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.mini div{background:var(--screen);border-radius:9px;padding:8px 10px;color:var(--muted);font-size:13px}
+.mini b{display:block;color:var(--ink);font-family:var(--display);font-size:20px;font-weight:700}
+.tf .seg{display:flex}.tf .seg button{flex:1}
+.tf label{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+.tf input{width:100%;border:1px solid var(--line);background:var(--screen);border-radius:9px;padding:9px 12px;font-size:17px;font-weight:600}
 .linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0;font-size:14px}
-.own{max-width:260px;margin-top:10px}
-.chip-label{font-size:13px;color:var(--muted);margin:10px 0 6px}
-.go{background:var(--accent);color:#14110a;border:0;border-radius:9px;padding:11px 24px;font-weight:700;cursor:pointer;margin-top:6px}
+.own{margin-top:8px}
+.go{background:var(--accent);color:#14110a;border:0;border-radius:9px;padding:11px 24px;font-weight:700;cursor:pointer;width:100%}
 .go:disabled{opacity:.6;cursor:wait}
-#trip-out{margin-top:16px}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0 0}
+#trip-out{margin-top:12px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:12px 0 0}
 .facts dt{font-size:13px;color:var(--muted)}
-.facts dd{margin:0;font-family:var(--display);font-weight:700;font-size:26px}
-.note{color:var(--muted);font-size:14px;margin:10px 0 0}
+.facts dd{margin:0;font-family:var(--display);font-weight:700;font-size:24px}
+.note{color:var(--muted);font-size:14px;margin:8px 0 0}
 .note.warn{color:var(--accent)}
-.trip .share{margin-top:12px}
-footer{margin-top:28px;color:var(--muted);font-size:13px;display:grid;gap:4px}
+.trip .share{margin-top:10px}
+footer{margin-top:20px;color:var(--muted);font-size:13px;display:grid;gap:2px}
 footer a{color:inherit}
-#status{color:var(--accent);font-size:14px;margin-bottom:12px}
+#status{color:var(--accent);font-size:14px;margin-bottom:10px}
+#status:empty{display:none}
+
+/* ONE-SCREEN MODE: on laptop/desktop windows the page never scrolls.
+   Anything that does not fit scrolls inside its own card. Phones scroll normally. */
+@media(min-width:900px) and (min-height:540px){
+  html,body{height:100%;overflow:hidden}
+  .wrap{height:100dvh;display:flex;flex-direction:column;padding:12px clamp(16px,2vw,32px) 8px}
+  header{margin-bottom:8px;flex:none}
+  h1{font-size:clamp(30px,5.5vh,48px)}
+  .sub{margin-top:2px;font-size:14px}
+  #status{margin-bottom:6px}
+  .pumps{flex:none;gap:12px;grid-template-columns:repeat(4,1fr)}
+  .pump{padding:8px 12px}
+  .pump-top{margin-bottom:5px}
+  .pump-name{font-size:15px}
+  .screen{padding:4px 12px}
+  .digits{font-size:clamp(38px,7.5vh,72px)}
+  .unit{font-size:12px}
+  .zig{font-size:clamp(18px,2.8vh,26px);margin-top:1px}
+  .delta{margin-top:5px;min-height:20px;font-size:13px}
+  .grid{flex:1;min-height:0;margin-top:10px;gap:12px}
+  .card{padding:14px 16px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .card h2{font-size:22px}
+  .hint{font-size:13px;margin-bottom:6px}
+  .chart-box{flex:1;height:auto;min-height:0}
+  .stats{margin-top:8px;padding-top:8px;gap:4px;flex:none}
+  .cell strong{font-size:18px}
+  .tools{overflow-y:auto}
+  footer{flex:none;margin-top:6px;font-size:12px;display:flex;flex-wrap:wrap;gap:2px 20px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -144,6 +183,7 @@ footer a{color:inherit}
         <div class="unit">US dollars per kg</div>
         <div class="zig" id="lpg-zig">ZiG --</div>
       </div>
+      <div class="delta"></div>
     </article>
     <article class="pump other" id="card-elec" hidden>
       <div class="pump-top"><span class="pump-name">Electricity</span></div>
@@ -152,6 +192,7 @@ footer a{color:inherit}
         <div class="unit" id="elec-unit">US dollars per first 50 units</div>
         <div class="zig" id="elec-zig">ZiG --</div>
       </div>
+      <div class="delta"></div>
     </article>
   </section>
 
@@ -160,7 +201,7 @@ footer a{color:inherit}
       <div class="row-head">
         <div>
           <h2 id="trend-h">Price history</h2>
-          <p class="hint">Regulated prices hold until ZERA changes them, so the lines step.</p>
+          <p class="hint">Prices hold until ZERA changes them, so the lines step. Changes between Mar and Dec 2026 may be missing.</p>
         </div>
         <div class="seg" data-key="show" role="group" aria-label="Fuel shown on chart">
           <button type="button" data-v="both" aria-pressed="true">Both</button>
@@ -172,65 +213,75 @@ footer a{color:inherit}
       <div class="stats" id="stats"></div>
     </section>
 
-    <section class="card" aria-labelledby="calc-h">
-      <h2 id="calc-h">Fill-up calculator</h2>
-      <p class="hint">Work out a cost, or see how much fuel your money buys.</p>
-      <div class="ctl">
-        <div class="seg" data-key="mode" role="group" aria-label="Calculator mode">
-          <button type="button" data-v="litres" aria-pressed="true">I know the litres</button>
-          <button type="button" data-v="budget" aria-pressed="false">I know my budget</button>
-        </div>
-        <div class="seg" data-key="fuel" role="group" aria-label="Fuel type">
-          <button type="button" data-v="petrol" aria-pressed="true">Petrol</button>
-          <button type="button" data-v="diesel" aria-pressed="false">Diesel</button>
-        </div>
-        <div class="seg" data-key="cur" id="cur-seg" role="group" aria-label="Currency of your budget" hidden>
-          <button type="button" data-v="usd" aria-pressed="true">USD</button>
-          <button type="button" data-v="zig" aria-pressed="false">ZiG</button>
-        </div>
+    <section class="card tools" aria-label="Tools">
+      <div class="seg tabs" data-key="tab" role="group" aria-label="Choose a tool">
+        <button type="button" data-v="calc" aria-pressed="true">Fill-up calculator</button>
+        <button type="button" data-v="trip" aria-pressed="false">Trip cost planner</button>
       </div>
-      <div class="field">
-        <input type="number" id="amount" min="0" step="any" value="60" inputmode="decimal" aria-label="Amount">
+
+      <div class="panel" id="panel-calc">
+        <p class="hint">Work out a cost, or see how much fuel your money buys.</p>
+        <div class="ctl">
+          <div class="seg" data-key="mode" role="group" aria-label="Calculator mode">
+            <button type="button" data-v="litres" aria-pressed="true">I know the litres</button>
+            <button type="button" data-v="budget" aria-pressed="false">I know my budget</button>
+          </div>
+          <div class="seg" data-key="fuel" role="group" aria-label="Fuel type">
+            <button type="button" data-v="petrol" aria-pressed="true">Petrol</button>
+            <button type="button" data-v="diesel" aria-pressed="false">Diesel</button>
+          </div>
+          <div class="seg" data-key="cur" id="cur-seg" role="group" aria-label="Currency of your budget" hidden>
+            <button type="button" data-v="usd" aria-pressed="true">USD</button>
+            <button type="button" data-v="zig" aria-pressed="false">ZiG</button>
+          </div>
+        </div>
+        <div class="field"><input type="number" id="amount" min="0" step="any" value="60" inputmode="decimal" aria-label="Amount"></div>
+        <div class="chips" id="chips"></div>
+        <div class="result" aria-live="polite">
+          <div class="big" id="res-main">--</div>
+          <div class="small" id="res-sub"></div>
+        </div>
+        <div class="mini" id="quick" aria-label="Quick costs"></div>
       </div>
-      <div class="chips" id="chips"></div>
-      <div class="result" aria-live="polite">
-        <div class="big" id="res-main">--</div>
-        <div class="small" id="res-sub"></div>
+
+      <div class="panel trip" id="panel-trip" hidden>
+        <p class="hint">Enter two places to get the driving distance and fuel cost.</p>
+        <div class="blk">
+          <div class="two">
+            <div class="tf"><label for="from">From</label><input id="from" type="text" list="towns" placeholder="e.g. Chinhoyi" autocomplete="off"></div>
+            <div class="tf"><label for="to">To</label><input id="to" type="text" list="towns" placeholder="e.g. Victoria Falls" autocomplete="off"></div>
+          </div>
+          <div class="chips" id="routes" aria-label="Popular routes"></div>
+        </div>
+        <datalist id="towns">
+          <option value="Harare"><option value="Bulawayo"><option value="Chitungwiza"><option value="Mutare"><option value="Gweru"><option value="Kwekwe"><option value="Kadoma"><option value="Masvingo"><option value="Chinhoyi"><option value="Norton"><option value="Marondera"><option value="Zvishavane"><option value="Bindura"><option value="Beitbridge"><option value="Victoria Falls"><option value="Hwange"><option value="Kariba"><option value="Rusape"><option value="Chegutu"><option value="Karoi"><option value="Chipinge"><option value="Gokwe"><option value="Plumtree"><option value="Lupane">
+        </datalist>
+        <div class="blk two">
+          <div>
+            <div class="tf"><label for="engine">Engine size (litres)</label><input id="engine" type="number" min="0.6" max="8" step="0.1" value="2.0" inputmode="decimal" placeholder="e.g. 1.3"></div>
+            <div class="chips" id="presets" aria-label="Common engine sizes"></div>
+            <button type="button" class="linkbtn" id="own-toggle">Know your fuel use? Enter it for a more accurate cost</button>
+            <div class="tf own" id="own-wrap" hidden><label for="cons">Fuel use (L per 100 km)</label><input id="cons" type="number" min="1" step="0.1" placeholder="e.g. 8.2" inputmode="decimal"></div>
+          </div>
+          <div>
+            <div class="tf"><label for="people">People sharing</label><input id="people" type="number" min="1" step="1" value="1" inputmode="numeric"></div>
+            <div class="tf" style="margin-top:10px"><label>Fuel</label>
+              <div class="seg" data-key="tfuel" role="group" aria-label="Fuel for the trip">
+                <button type="button" data-v="petrol" aria-pressed="true">Petrol</button>
+                <button type="button" data-v="diesel" aria-pressed="false">Diesel</button>
+              </div></div>
+            <div class="tf" style="margin-top:10px"><label>Trip</label>
+              <div class="seg" data-key="leg" role="group" aria-label="Trip type">
+                <button type="button" data-v="one" aria-pressed="true">One way</button>
+                <button type="button" data-v="return" aria-pressed="false">Return</button>
+              </div></div>
+          </div>
+        </div>
+        <button type="button" class="go" id="trip-go">Calculate trip</button>
+        <div id="trip-out" aria-live="polite"></div>
       </div>
     </section>
   </div>
-
-  <section class="card trip" aria-labelledby="trip-h">
-    <h2 id="trip-h">Trip cost planner</h2>
-    <p class="hint">Enter two places to get the driving distance and what the fuel will cost at today's prices.</p>
-    <div class="trip-grid">
-      <div class="tf"><label for="from">From</label><input id="from" type="text" list="towns" placeholder="e.g. Chinhoyi" autocomplete="off"></div>
-      <div class="tf"><label for="to">To</label><input id="to" type="text" list="towns" placeholder="e.g. Victoria Falls" autocomplete="off"></div>
-      <div class="tf"><label for="engine">Engine size (litres)</label><input id="engine" type="number" min="0.6" max="8" step="0.1" value="2.0" inputmode="decimal" placeholder="e.g. 1.3"></div>
-      <div class="tf"><label for="people">People sharing</label><input id="people" type="number" min="1" step="1" value="1" inputmode="numeric"></div>
-    </div>
-    <datalist id="towns">
-      <option value="Harare"><option value="Bulawayo"><option value="Chitungwiza"><option value="Mutare"><option value="Gweru"><option value="Kwekwe"><option value="Kadoma"><option value="Masvingo"><option value="Chinhoyi"><option value="Norton"><option value="Marondera"><option value="Zvishavane"><option value="Bindura"><option value="Beitbridge"><option value="Victoria Falls"><option value="Hwange"><option value="Kariba"><option value="Rusape"><option value="Chegutu"><option value="Karoi"><option value="Chipinge"><option value="Gokwe"><option value="Plumtree"><option value="Lupane">
-    </datalist>
-    <div class="ctl">
-      <div class="seg" data-key="tfuel" role="group" aria-label="Fuel for the trip">
-        <button type="button" data-v="petrol" aria-pressed="true">Petrol</button>
-        <button type="button" data-v="diesel" aria-pressed="false">Diesel</button>
-      </div>
-      <div class="seg" data-key="leg" role="group" aria-label="Trip type">
-        <button type="button" data-v="one" aria-pressed="true">One way</button>
-        <button type="button" data-v="return" aria-pressed="false">Return</button>
-      </div>
-    </div>
-    <div class="chip-label">Common engine sizes (tap to fill in)</div>
-    <div class="chips" id="presets"></div>
-    <button type="button" class="linkbtn" id="own-toggle">Know your fuel use? Enter it for a more accurate cost</button>
-    <div class="tf own" id="own-wrap" hidden><label for="cons">Fuel use (L per 100 km)</label><input id="cons" type="number" min="1" step="0.1" placeholder="e.g. 8.2" inputmode="decimal"></div>
-    <div class="chip-label">Popular routes</div>
-    <div class="chips" id="routes"></div>
-    <button type="button" class="go" id="trip-go">Calculate trip</button>
-    <div id="trip-out" aria-live="polite"></div>
-  </section>
 
   <footer>
     <span>Prices are taken from <a href="https://www.zera.co.zw/" rel="noopener">ZERA</a> and refreshed automatically. Always confirm at the pump.</span>
@@ -242,7 +293,7 @@ footer a{color:inherit}
 <script>
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const state = { mode:'litres', fuel:'petrol', cur:'usd', show:'both', tfuel:'petrol', leg:'one' };
+const state = { mode:'litres', fuel:'petrol', cur:'usd', show:'both', tfuel:'petrol', leg:'one', tab:'calc' };
 const NAMES = { petrol:'Petrol', diesel:'Diesel' };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let fuel = null, hist = [], chart = null;
@@ -262,7 +313,6 @@ function points(key){
   return p.sort((a,b) => a.d.localeCompare(b.d));
 }
 
-/* One orchestrated moment: the pump counts up when the page opens */
 function countUp(el, target){
   if (reduceMotion) { el.textContent = target.toFixed(2); return; }
   const t0 = performance.now(), dur = 900;
@@ -304,7 +354,7 @@ function renderExtras(){
 }
 
 function renderStats(){
-  let html = '<div class="stats-head"><span></span><span></span><span>Lowest on record</span><span>Highest on record</span></div>';
+  let html = '<div class="stats-head"><span></span><span></span><span>Lowest in chart</span><span>Highest in chart</span></div>';
   for (const key of ['petrol','diesel']){
     const p = points(key);
     const lo = p.reduce((a,b) => b.v < a.v ? b : a), hi = p.reduce((a,b) => b.v > a.v ? b : a);
@@ -342,7 +392,13 @@ function drawChart(){
       interaction: { mode: 'index', intersect: false },
       animation: reduceMotion ? false : { duration: 700 },
       plugins: {
-        legend: { display: keys.length > 1, position: 'bottom', labels: { color: muted, usePointStyle: true, boxWidth: 8, font: { family: 'Barlow, sans-serif', size: 13 } } },
+        legend: { display: keys.length > 1, position: 'bottom', labels: {
+          color: muted, usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8, padding: 18,
+          font: { family: 'Barlow, sans-serif', size: 13 },
+          /* solid small dots instead of the chart's thick ringed points */
+          generateLabels: ch => Chart.defaults.plugins.legend.labels.generateLabels(ch)
+            .map(l => ({ ...l, fillStyle: l.strokeStyle, lineWidth: 0 }))
+        } },
         tooltip: {
           backgroundColor: '#0b0c0e', borderColor: '#2a2f34', borderWidth: 1, titleColor: '#ffb81f', bodyColor: '#eceff1', padding: 12, cornerRadius: 8,
           titleFont: { family: 'Barlow, sans-serif', weight: '600', size: 13 }, bodyFont: { family: 'Barlow, sans-serif', size: 14 },
@@ -373,6 +429,7 @@ function renderChips(){
 function calculate(){
   if (!fuel) return;
   const p = fuel[state.fuel], pu = +p.usd, pz = +p.zig, v = parseFloat($('amount').value) || 0;
+  $('quick').innerHTML = [5,10,20,40].map(l => `<div>${l} L<b>${usd(l * pu)}</b></div>`).join('');
   if (state.mode === 'litres'){
     $('res-main').textContent = usd(v * pu);
     $('res-sub').textContent = `${zig(v * pz)} for ${v} litres of ${state.fuel}`;
@@ -388,7 +445,12 @@ document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e
   const b = e.target.closest('button'); if (!b) return;
   seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
   const key = seg.dataset.key; state[key] = b.dataset.v;
+  if (key === 'tab'){
+    $('panel-calc').hidden = state.tab !== 'calc'; $('panel-trip').hidden = state.tab !== 'trip';
+    return;
+  }
   if (key === 'show') return drawChart();
+  if (['tfuel','leg'].includes(key)) return;
   if (key === 'mode'){
     $('cur-seg').hidden = state.mode !== 'budget';
     $('amount').value = state.mode === 'litres' ? 60 : (state.cur === 'usd' ? 20 : 500);
@@ -425,7 +487,7 @@ async function geocode(q){
   if (geoCache[key]) return geoCache[key];
   const base = 'https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name=' + encodeURIComponent(q.trim());
   let reached = false;
-  for (const url of [base + '&countryCode=ZW', base]){   // Zimbabwe first, then anywhere
+  for (const url of [base + '&countryCode=ZW', base]){
     let r;
     try { r = await fetch(url); } catch (e) { continue; }
     if (!r.ok) continue;
@@ -450,7 +512,7 @@ async function drive(a, b){
   } catch (e) {}
   const rad = x => x * Math.PI / 180, dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
   const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon/2)**2;
-  return { km:2 * 6371 * Math.asin(Math.sqrt(h)) * 1.25, mins:null, exact:false };   // straight line x 1.25
+  return { km:2 * 6371 * Math.asin(Math.sqrt(h)) * 1.25, mins:null, exact:false };
 }
 
 async function planTrip(){
@@ -481,7 +543,7 @@ function engineEstimate(cc){
   if (cc <= t[0][0]) base = t[0][1];
   else if (cc >= t[last][0]){
     const [x1, y1] = t[last - 1], [x2, y2] = t[last];
-    base = y2 + (cc - x2) * (y2 - y1) / (x2 - x1);   // continue the trend for big engines
+    base = y2 + (cc - x2) * (y2 - y1) / (x2 - x1);
   } else {
     for (let i = 1; i <= last; i++){
       if (cc <= t[i][0]){ const [x1, y1] = t[i - 1], [x2, y2] = t[i]; base = y1 + (cc - x1) * (y2 - y1) / (x2 - x1); break; }
@@ -515,7 +577,7 @@ function renderTrip(){
       ${time ? `<div><dt>Driving time</dt><dd>${time}</dd></div>` : ''}
       ${n.people > 1 ? `<div><dt>Per person (${n.people})</dt><dd>${usd(n.costU / n.people)}</dd></div>` : ''}
     </dl></div>
-    <p class="note">${esc(a.name)} to ${esc(b.name)}. Based on ${n.cons} L per 100 km ${n.own ? '(your figure)' : `(a rough estimate for a ${n.engine} L engine)`} at today's ZERA price. Real use varies with load, speed and road conditions.${n.own ? '' : ' For a more accurate cost, enter your own fuel use below the engine sizes.'}</p>
+    <p class="note">${esc(a.name)} to ${esc(b.name)}. Based on ${n.cons} L per 100 km ${n.own ? '(your figure)' : `(a rough estimate for a ${n.engine} L engine)`} at today's ZERA price. Real use varies with load, speed and road conditions.${n.own ? '' : ' For a more accurate cost, enter your own fuel use.'}</p>
     ${d.exact ? '' : '<p class="note warn">This is an estimate from the straight-line distance, because the routing service could not be reached. The real road distance may differ.</p>'}
     <button type="button" class="share" id="trip-share">Share this trip on WhatsApp</button>`;
 }
@@ -559,7 +621,7 @@ $('routes').addEventListener('click', e => {
 $('trip-go').addEventListener('click', planTrip);
 ['from','to'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') planTrip(); }));
 ['engine','cons','people'].forEach(id => $(id).addEventListener('input', () => { markEngine(); renderTrip(); saveTrip(); }));
-document.querySelectorAll('.trip .seg').forEach(seg => seg.addEventListener('click', () => renderTrip()));
+document.querySelectorAll('#panel-trip .seg').forEach(seg => seg.addEventListener('click', () => renderTrip()));
 $('trip-out').addEventListener('click', e => {
   if (!e.target.closest('#trip-share') || !lastTrip) return;
   const { a, b } = lastTrip, n = tripNumbers();
