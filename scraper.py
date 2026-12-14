@@ -3,7 +3,7 @@ Zimbabwe Fuel Pulse scraper.
 
 Reads the current fuel, LPG and electricity prices from the ZERA homepage and writes:
   - data.json     (latest prices, shown on the dashboard)
-  - history.json  (one entry per ZERA price date, used for the chart)
+  - history.json  (one entry per petrol/diesel price change, used for the chart)
 
 Design rules:
   1. No hardcoded fallback prices. If anything cannot be read, the script
@@ -14,6 +14,12 @@ Design rules:
   3. Prices are sanity-checked before anything is saved.
   4. Every successful run stamps data.json with "checked_at" (UTC), so the site
      can warn visitors if the scraper has stopped running.
+  5. Matching ignores upper/lower case. ZERA changed "As Of:" to "As of:" on
+     11 Dec 2026, which broke a case-sensitive pattern and stopped the updates.
+  6. History only gets a new entry when the petrol or diesel price actually
+     changed. ZERA's "As of" date also moves when only LPG or electricity
+     changes, and a repeated petrol/diesel pair would hide the real
+     "up/down since" comparison on the site.
 """
 
 import json
@@ -52,9 +58,18 @@ def fetch_text():
     return re.sub(r"\s+", " ", text)
 
 
+def context_snippet(text):
+    """A short piece of the page around the price block, to help debug a failure."""
+    i = text.lower().find("fuel prices")
+    if i == -1:
+        return text[:300]
+    return text[max(0, i - 80): i + 400]
+
+
 def parse(text):
     """Pull the date and the petrol and diesel prices out of the page text."""
-    date_match = re.search(r"As Of:\s*(\d{2}-\d{2}-\d{4})", text)
+    # Examples: "As Of: 07-12-2026" and "As of: 11-12-2026"
+    date_match = re.search(r"As\s+of:?\s*(\d{2}-\d{2}-\d{4})", text, re.I)
 
     # Example after tag stripping:
     # Petrol Blend (E20) $ 1.98 USD Per Litre - per zwg $ 52.63 ZWG Per Litre
@@ -62,6 +77,7 @@ def parse(text):
         r"Petrol Blend \((E\d+)\)\s*\$\s*(\d+\.\d+)\s*USD Per Litre"
         r".{0,60}?\$\s*(\d+\.\d+)\s*ZWG Per Litre",
         text,
+        re.I,
     )
 
     # Example: Diesel (D50) $ 2.01 USD Per Litre $ 53.31 ZWG Per Litre
@@ -69,6 +85,7 @@ def parse(text):
         r"Diesel \(D50\)\s*\$\s*(\d+\.\d+)\s*USD Per Litre"
         r".{0,60}?\$\s*(\d+\.\d+)\s*ZWG Per Litre",
         text,
+        re.I,
     )
 
     missing = [
@@ -83,13 +100,14 @@ def parse(text):
     if missing:
         raise ValueError(
             "Could not find these on the ZERA page: " + ", ".join(missing)
-            + ". The page layout or wording may have changed."
+            + ". The page layout or wording may have changed.\n"
+            + "Page text near the price block:\n  " + context_snippet(text)
         )
 
     data = {
         "last_updated": date_match.group(1),
         "petrol": {
-            "blend": petrol_match.group(1),
+            "blend": petrol_match.group(1).upper(),
             "usd": petrol_match.group(2),
             "zig": petrol_match.group(3),
         },
@@ -155,22 +173,23 @@ def load_history():
 
 
 def update_history(data):
-    """Add today's ZERA price to the history if that date is not already there."""
+    """Record a new history entry only when the petrol or diesel price changed."""
     history = load_history()
 
     # Store dates as YYYY-MM-DD so they match the existing history entries.
     iso_date = datetime.strptime(data["last_updated"], "%d-%m-%Y").strftime("%Y-%m-%d")
+    petrol = float(data["petrol"]["usd"])
+    diesel = float(data["diesel"]["usd"])
 
     if any(entry.get("date") == iso_date for entry in history):
         return False
 
-    history.append(
-        {
-            "date": iso_date,
-            "petrol": float(data["petrol"]["usd"]),
-            "diesel": float(data["diesel"]["usd"]),
-        }
-    )
+    if history:
+        latest = max(history, key=lambda entry: entry["date"])
+        if float(latest["petrol"]) == petrol and float(latest["diesel"]) == diesel:
+            return False
+
+    history.append({"date": iso_date, "petrol": petrol, "diesel": diesel})
     history.sort(key=lambda entry: entry["date"])
     history = history[-HISTORY_LIMIT:]
 
@@ -209,7 +228,10 @@ def main():
     if "electricity" in data:
         e = data["electricity"]
         print(f"  Electricity (first {e['units']} units): ${e['usd']} / ZiG {e['zig']}")
-    print("  History: " + ("new entry added" if added else "date already recorded"))
+    print(
+        "  History: "
+        + ("new entry added" if added else "no new petrol or diesel change to record")
+    )
 
 
 if __name__ == "__main__":
